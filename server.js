@@ -1,0 +1,53 @@
+import express from "express";
+import { createServer } from "http";
+import path from "path";
+import { WebSocketServer } from "ws";
+import * as TL from "tiktok-live-connector";
+import { parseChat, parseGift, parseLikes } from "./lib.js";
+
+const PORT = process.env.PORT || 3000;
+const app = express();
+app.get("/", (req, res) => res.sendFile(path.resolve("index.html")));
+const srv = createServer(app);
+const wss = new WebSocketServer({ server: srv });
+
+// Clé optionnelle (Euler Stream) si TikTok bloque la connexion
+if (process.env.EULER_KEY && TL.SignConfig) TL.SignConfig.apiKey = process.env.EULER_KEY;
+
+function send(ws, o) { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function all(o) { wss.clients.forEach((c) => send(c, o)); }
+
+let conn = null, current = null;
+
+async function connect(username) {
+  if (conn && current === username) {
+    all({ type: "status", ok: true, text: "Connecté au live de @" + username });
+    return;
+  }
+  try { conn && conn.disconnect(); } catch {}
+  current = username;
+  const Conn = TL.TikTokLiveConnection || TL.WebcastPushConnection;
+  conn = new Conn(username);
+  const E = TL.WebcastEvent || {};
+  conn.on(E.CHAT || "chat", (d) => { const m = parseChat(d); if (m) all({ type: "chat", ...m }); });
+  conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
+  conn.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });
+  try {
+    await conn.connect();
+    all({ type: "status", ok: true, text: "Connecté au live de @" + username });
+  } catch (e) {
+    current = null;
+    all({ type: "status", ok: false, text: "Connexion impossible (" + (e.message || e) + "). Vérifie que le live est lancé. Mode manuel." });
+  }
+}
+
+wss.on("connection", (ws) => {
+  ws.on("message", (m) => {
+    try {
+      const o = JSON.parse(m);
+      if (o.type === "connect" && /^[\w.]{2,40}$/.test(o.username)) connect(o.username);
+    } catch {}
+  });
+});
+
+srv.listen(PORT, () => console.log("Quiz prêt : http://localhost:" + PORT));

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quiz Caraïbes Live</title>
+<meta name="claude:search" content="Jeu de quiz sur la culture des Caraïbes pour un live TikTok en format vertical, en trois manches de difficulté croissante. Un commentateur à l’écran et à la voix réagit aux bonnes réponses, avec sons, confettis et effets quand personne ne trouve. Classement en direct, ambiance BattleQuiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a2f4d;--card:#11456b;--line:#1f6d99;--ink:#fff6dc;--mut:#a9cfe3;--r:#e8365d;--y:#ffc93c;--t:#2ad0bd;--v:#8a5cf5;--dk:#0a2f4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500}
+body{display:flex;justify-content:center}
+main{width:100%;max-width:480px;padding:14px}
+h1{font-size:44px;line-height:1;margin:6px 0 6px;text-align:center;font-weight:800;color:var(--y);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+p.sub{color:var(--mut);text-align:center;margin:0 0 14px;font-size:18px}
+.live{display:flex;width:max-content;margin:6px auto 0;align-items:center;gap:8px;background:var(--r);color:#fff;font-weight:800;border-radius:999px;padding:2px 14px 2px 10px;font-size:16px}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],select{width:100%;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:19px;font-weight:700}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--y)}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:12px;cursor:pointer;color:var(--dk);background:var(--y);width:100%;font-size:21px;box-shadow:0 5px 0 #b88a12}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b88a12}
+button.b{background:var(--r);color:#fff;box-shadow:0 5px 0 #a3203f}
+button.g{background:var(--line);color:var(--ink);box-shadow:0 5px 0 #144d70}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hide{display:none}
+#comwrap{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;min-height:64px}
+#comwrap b{flex:none;width:48px;height:48px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:26px}
+#com{background:var(--card);border:2px solid var(--line);border-radius:6px 20px 20px 20px;padding:10px 14px;font-weight:700;font-size:18px;line-height:1.25;flex:1}
+.step{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:20px;font-weight:700}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--dk);display:flex;align-items:center;justify-content:center}
+.step small{margin-left:auto;color:var(--mut);font-size:16px;font-weight:500}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-weight:700;font-size:16px}
+.meta span{background:var(--card);border-radius:999px;padding:2px 14px}
+.bar{height:16px;border-radius:10px;background:rgba(0,0,0,.3);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:100%;background:var(--y);border-radius:10px}
+.q{font-size:27px;font-weight:800;line-height:1.15;text-align:center;margin:0 0 14px;min-height:112px;display:flex;align-items:center;justify-content:center;background:var(--card);border:3px solid var(--y);border-radius:22px;padding:14px}
+.opt{display:flex;gap:12px;align-items:center;border-radius:18px;padding:11px 14px;margin-bottom:10px;font-size:23px;font-weight:800;line-height:1.1;transition:transform .2s,opacity .3s}
+.opt em{font-style:normal;flex:none;background:#fff;color:var(--dk);border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+#o0{background:var(--r);color:#fff}#o1{background:var(--y);color:var(--dk)}#o2{background:var(--t);color:var(--dk)}#o3{background:var(--v);color:#fff}
+.opt.ko{opacity:.3;filter:saturate(.3)}
+.opt.ok{outline:4px solid #fff;transform:scale(1.03)}
+.opt.ok::after{content:"✓";margin-left:auto;font-size:30px}
+#top{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:16px}
+.lb{background:var(--bg);border-radius:999px;padding:1px 12px;font-size:16px;font-weight:700}
+.regie{background:rgba(0,0,0,.25);border:2px dashed var(--line);border-radius:18px;padding:10px;margin-top:6px}
+.note{color:var(--mut);text-align:center;font-size:15px;margin:6px 0 10px}
+.row{display:flex;gap:10px;margin-bottom:8px}
+.big{font-size:120px;line-height:1;text-align:center;font-weight:800;margin:4px 0;min-height:110px;color:var(--y)}
+.line{font-size:21px;font-weight:700;padding:8px 0;border-bottom:2px solid var(--line)}
+.line:last-child{border:0}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.cf{position:absolute;top:-40px;font-size:28px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#red{position:fixed;inset:0;background:rgba(232,54,93,.45);opacity:0;pointer-events:none;z-index:19}
+#red.on{animation:fl .7s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+main.shake{animation:sh .5s}@keyframes sh{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.cf,main.shake,#red.on{animation:none}.opt{transition:none}}
+/* animations */
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg span{position:absolute;bottom:-60px;opacity:.16;animation:drift linear infinite}
+@keyframes drift{to{transform:translateY(-115vh) rotate(40deg)}}
+main{position:relative;z-index:1}
+h1{animation:titleIn .8s cubic-bezier(.2,1.6,.4,1) both,floaty 3.2s ease-in-out .8s infinite}
+@keyframes titleIn{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+.live::before{animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25;transform:scale(.7)}}
+section.enter{animation:enter .4s ease-out both}
+@keyframes enter{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+.step{animation:slideIn .5s ease-out backwards}
+.step:nth-child(2){animation-delay:.1s}.step:nth-child(3){animation-delay:.2s}
+@keyframes slideIn{0%{opacity:0;transform:translateX(-30px)}100%{opacity:1;transform:none}}
+.pop{animation:pop .45s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.zoom{animation:zoom .9s ease-out both}
+@keyframes zoom{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.6}}
+#comwrap.talk b{animation:talk .35s ease-in-out 7}
+@keyframes talk{50%{transform:translateY(-6px) scale(1.12)}}
+.opt{animation:optIn .45s cubic-bezier(.2,1.4,.4,1) backwards}
+#o0{animation-delay:.05s}#o1{animation-delay:.15s}#o2{animation-delay:.25s}#o3{animation-delay:.35s}
+@keyframes optIn{0%{opacity:0;transform:translateX(-40px) scale(.9)}100%{opacity:1;transform:none}}
+.opt.ok{animation:okPulse .7s ease-in-out 3}
+@keyframes okPulse{50%{transform:scale(1.07)}}
+.bar i.hot{animation:hot .5s ease-in-out infinite}
+@keyframes hot{50%{opacity:.5}}
+.q.hot{animation:none}
+.lb{animation:pop .4s cubic-bezier(.2,1.7,.4,1) backwards}
+.lb:nth-child(2){animation-delay:.05s}.lb:nth-child(3){animation-delay:.1s}.lb:nth-child(4){animation-delay:.15s}.lb:nth-child(5){animation-delay:.2s}
+.trophy{animation:trophy 1.2s ease-in-out infinite}
+@keyframes trophy{50%{transform:translateY(-10px) rotate(4deg)}}
+button.go-pulse{animation:goPulse 1.6s ease-in-out infinite}
+@keyframes goPulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* paliers, interactions */
+.pals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pals b{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#0a2f4d;animation:pop .45s cubic-bezier(.2,1.7,.4,1) backwards}
+.pow{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:17px;font-weight:700;border-bottom:2px solid var(--line)}
+.pow:last-child{border:0}
+.pow span:first-child{font-size:26px;flex:none;width:34px;text-align:center}
+.pow small{margin-left:auto;flex:none;background:var(--bg);border-radius:999px;padding:1px 10px;font-size:14px;color:var(--y)}
+#toasts{position:fixed;left:0;right:0;top:10px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;pointer-events:none;padding:0 12px}
+.toast{background:var(--y);color:var(--dk);font-weight:800;border-radius:16px;padding:6px 14px;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:toast 3.4s ease both}
+@keyframes toast{0%{opacity:0;transform:translateY(-30px) scale(.8)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#coins{text-align:right;font-weight:800;font-size:16px;color:var(--y);margin:-4px 4px 6px}
+.q.gold{border-color:#fff;box-shadow:0 0 0 4px var(--y),0 0 26px var(--y);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 4px var(--y),0 0 44px var(--y)}}
+#goldtag{text-align:center;font-weight:800;color:var(--dk);background:var(--y);border-radius:999px;padding:0 14px;margin:0 auto 8px;width:max-content;font-size:17px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;color:var(--mut)}
+select#gs,select#ga{width:auto;flex:1}
+#toll .bar{height:22px;margin:10px 0 6px}#toll .bar i{width:0;transition:width .4s}
+#tollTxt{text-align:center;font-weight:800;font-size:26px}
+#tollInfo{text-align:center;font-weight:700;font-size:17px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="fx"></div><div id="red"></div><div id="toasts"></div>
+<main id="main">
+<div id="comwrap"><b>🎙️</b><span id="com">Bienvenue ! Je suis votre commentateur du jour.</span></div>
+
+<section id="setup">
+<div class="live">En direct</div>
+<h1>Quiz Caraïbes</h1>
+<p class="sub">10 paliers de 10 questions</p>
+<div class="card">
+<div class="pals" id="pals"></div>
+<div class="row" style="margin-top:12px"><div style="flex:1"><label for="pf">Du palier</label><select id="pf"></select></div><div style="flex:1"><label for="pt">Au palier</label><select id="pt"></select></div></div>
+<div class="note" style="margin:6px 0 0">Palier 1 facile, palier 10 légende. Points x1 (paliers 1 à 3), x2 (4 à 6), x3 (7 à 9), x4 (palier 10). La dernière question de chaque palier est en or : points doublés.</div>
+</div>
+<div class="card">
+<b style="font-size:20px">Interactions des spectateurs</b>
+<div class="pow"><span>💥</span><span>Sabotage : le 1er perd 1 point</span><small>1 pièce</small></div>
+<div class="pow"><span>🛡️</span><span>Bouclier : protège le donateur</span><small>5 pièces</small></div>
+<div class="pow"><span>🦹</span><span>Vol : prend 1 point au 1er</span><small>10 pièces</small></div>
+<div class="pow"><span>✨</span><span>Double : son prochain gain x2</span><small>30 pièces</small></div>
+<div class="pow"><span>💣</span><span>Bombe : le 1er perd 3 points</span><small>100 pièces</small></div>
+<div class="pow"><span>⭐</span><span>Question en or, tous les 300 likes</span><small>likes</small></div>
+<div class="pow"><span>🎁</span><span>Péage : cagnotte pour passer au palier suivant</span><small>5 à 7</small></div>
+<div class="pow"><span>🔥</span><span>3 bonnes réponses d’affilée : +1 point</span><small>série</small></div>
+<div class="note" style="margin:8px 0 0">Les pièces sont celles des cadeaux TikTok (une Rose = 1 pièce). Si le donateur est premier, la cible devient le 2e.</div>
+</div>
+<div class="card">
+<label for="tm">Temps par question</label>
+<select id="tm"><option value="8">8 secondes</option><option value="12">12 secondes</option><option value="15" selected>15 secondes</option><option value="20">20 secondes</option></select>
+<label for="tlon">Péage entre les paliers</label>
+<select id="tlon"><option value="1" selected>Oui : 5 à 7 pièces (progressif)</option><option value="0">Non : passage libre</option></select>
+<label class="chk"><input type="checkbox" id="voice" checked> Voix du commentateur</label>
+<label class="chk"><input type="checkbox" id="snd" checked> Sons et bruitages</label>
+</div>
+<div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
+<button id="go">Lancer la partie</button>
+<p class="note">Les spectateurs répondent A, B, C ou D dans les commentaires. Les trois premiers à répondre juste gagnent 3, 2, 1 points.</p>
+</section>
+
+<section id="splash" class="hide">
+<h1 id="spT"></h1>
+<p class="sub" id="spS"></p>
+<div class="big" id="cd"></div>
+<div class="card hide" id="spB"></div>
+<div class="card hide" id="toll">
+<div id="tollInfo"></div>
+<div id="tollTxt"></div>
+<div class="bar"><i id="tbar"></i></div>
+<div id="donors"></div>
+<div class="note" style="margin:8px 0 0">Envoyez un cadeau TikTok pour participer. Une Rose = 1 pièce.</div>
+<details><summary>Cadeau reçu à la main ou test</summary>
+<div class="row" style="margin-top:8px"><input type="text" id="twho" placeholder="@donateur" maxlength="30" autocomplete="off"></div>
+<div class="row"><select id="ta"><option value="1">1 pièce</option><option value="2">2 pièces</option><option value="5">5 pièces</option><option value="10">10 pièces</option></select><button id="tadd" style="width:110px">Ajouter</button></div>
+</details>
+<div class="row" style="margin-top:10px"><button id="tskip" class="g" style="font-size:16px">Passer sans payer</button></div>
+</div>
+<button id="spGo"></button>
+</section>
+
+<section id="game" class="hide">
+<div class="card" id="top"></div>
+<div id="coins">💰 0 pièce reçue</div>
+<div class="meta"><span id="num"></span><span id="cat"></span></div>
+<div id="goldtag" class="hide">⭐ Question en or : points doublés</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+<div class="regie"><div class="row" id="manrow"><input type="text" id="who" list="names" placeholder="@pseudo bonne réponse" maxlength="30" autocomplete="off"><button id="add" style="width:70px">+</button></div>
+<datalist id="names"></datalist>
+<div class="note" id="got"></div>
+<div class="row"><button id="reveal" class="b">Révéler</button><button id="next" class="g">Suivante</button></div>
+<details><summary>Cadeau reçu à la main ou test</summary>
+<div class="row" style="margin-top:8px"><input type="text" id="gwho" placeholder="@donateur" maxlength="30" autocomplete="off"></div>
+<div class="row"><select id="gs"><option value="1">1 pièce · sabotage</option><option value="5">5 pièces · bouclier</option><option value="10">10 pièces · vol</option><option value="30">30 pièces · double</option><option value="100">100 pièces · bombe</option></select><button id="gbtn" style="width:110px">Envoyer</button></div>
+<div class="row"><button id="lbtn" class="g" style="font-size:16px">Simuler 300 likes (question en or)</button></div>
+</details></div>
+</section>
+
+<section id="end" class="hide">
+<h1>Fin de la partie</h1>
+<div class="big" id="win" style="font-size:40px;min-height:0;margin:10px 0 14px"></div>
+<div class="card" id="board"></div>
+<button id="again">Rejouer</button>
+</section>
+</main>
+<script>
+function Q(p,c,q,r,a,b,d){return{p:p,c:c,q:q,r:r,w:[a,b,d]}}
+var QS=[
+Q(1,"Géographie","Quelle est la plus grande île des Caraïbes ?","Cuba","Haïti","La Jamaïque","Porto Rico"),
+Q(1,"Géographie","Quelle est la capitale de la Martinique ?","Fort-de-France","Basse-Terre","Le Lamentin","Saint-Pierre"),
+Q(1,"Géographie","Quelle est la capitale d’Haïti ?","Port-au-Prince","Cap-Haïtien","Jacmel","Les Cayes"),
+Q(1,"Géographie","Quelle est la capitale de la Jamaïque ?","Kingston","Montego Bay","Negril","Ocho Rios"),
+Q(1,"Musique","Dans quelle île est né le reggae ?","La Jamaïque","Trinidad","La Barbade","Cuba"),
+Q(1,"Gastronomie","Quel alcool est la base du ti-punch ?","Le rhum","La vodka","Le whisky","La tequila"),
+Q(1,"Sport","De quel pays vient le sprinteur Usain Bolt ?","La Jamaïque","Trinidad","Les Bahamas","Cuba"),
+Q(1,"Géographie","Quelle mer baigne la côte ouest de la Guadeloupe et de la Martinique ?","La mer des Caraïbes","La Méditerranée","La mer du Nord","La mer Rouge"),
+Q(1,"Gastronomie","Quel fruit est pressé dans un ti-punch ?","Le citron vert","L’orange","La pomme","L’ananas"),
+Q(1,"Culture","Avec le français, quelle langue est officielle en Haïti ?","Le créole","L’anglais","L’espagnol","Le portugais"),
+Q(2,"Géographie","Quelle est la préfecture de la Guadeloupe ?","Basse-Terre","Pointe-à-Pitre","Les Abymes","Le Gosier"),
+Q(2,"Géographie","Avec quel pays Haïti partage-t-il l’île d’Hispaniola ?","La République dominicaine","Cuba","La Jamaïque","Porto Rico"),
+Q(2,"Musique","Quel groupe antillais est associé à la naissance du zouk ?","Kassav’","Tabou Combo","Gazoline","Malavoi"),
+Q(2,"Musique","Le gwo ka est un tambour et un style musical de quelle île ?","La Guadeloupe","La Martinique","Haïti","La Dominique"),
+Q(2,"Gastronomie","Le bokit est une spécialité de quelle île ?","La Guadeloupe","Cuba","La Barbade","Sainte-Lucie"),
+Q(2,"Culture","Quelle île est surnommée l’île aux fleurs ?","La Martinique","Haïti","Antigua","Saint-Martin"),
+Q(2,"Géographie","Quelle île française des Antilles a la forme d’un papillon ?","La Guadeloupe","La Martinique","Saint-Barthélemy","Marie-Galante"),
+Q(2,"Gastronomie","Quelle spécialité antillaise est une petite friture de morue ?","Les accras","Le colombo","Le boudin","Le bokit"),
+Q(2,"Sport","Quel sport est le plus populaire à Cuba ?","Le baseball","Le football","Le basket","Le rugby"),
+Q(2,"Musique","Quel chanteur jamaïcain est célèbre pour « No Woman, No Cry » ?","Bob Marley","Peter Tosh","Jimmy Cliff","Shaggy"),
+Q(3,"Géographie","Quel volcan domine la Basse-Terre en Guadeloupe ?","La Soufrière","La Montagne Pelée","Le Piton de la Fournaise","Le Misti"),
+Q(3,"Histoire","Quelle ville martiniquaise a été détruite par l’éruption de la Montagne Pelée en 1902 ?","Saint-Pierre","Le Marin","Trinité","Sainte-Anne"),
+Q(3,"Traditions","Comment s’appelle le roi du carnaval, brûlé à la fin, aux Antilles françaises ?","Vaval","Mas","Bwa Bandé","Mardi Gras"),
+Q(3,"Musique","Dans quel pays est né le steelpan ?","Trinité-et-Tobago","La Jamaïque","Cuba","Haïti"),
+Q(3,"Histoire","Quel homme est une figure majeure de la révolution haïtienne ?","Toussaint Louverture","Simón Bolívar","Fidel Castro","Bob Marley"),
+Q(3,"Géographie","Quel est le point culminant de la Martinique ?","La Montagne Pelée","La Soufrière","Le Mont Scenery","Le Pico Duarte"),
+Q(3,"Gastronomie","Le rhum agricole est fabriqué à partir de quoi ?","Du jus de canne à sucre","De la mélasse","Du maïs","De la banane"),
+Q(3,"Traditions","Quelle fête avec défilés et déguisements précède le carême aux Antilles ?","Le carnaval","La Toussaint","Noël","La fête de la musique"),
+Q(3,"Géographie","L’île de Saint-Martin est partagée entre la France et quel pays ?","Les Pays-Bas","L’Espagne","Le Royaume-Uni","Le Danemark"),
+Q(3,"Sport","Quel footballeur né à Pointe-à-Pitre a été champion du monde 1998 avec la France ?","Lilian Thuram","Thierry Henry","Zinédine Zidane","Didier Deschamps"),
+Q(4,"Histoire","En quelle année l’esclavage a-t-il été définitivement aboli dans les colonies françaises ?","1848","1794","1802","1865"),
+Q(4,"Histoire","Quel homme politique français est associé à l’abolition de l’esclavage en 1848 ?","Victor Schœlcher","Victor Hugo","Napoléon III","Jules Ferry"),
+Q(4,"Musique","Le compas (kompa) est un style musical de quel pays ?","Haïti","Cuba","La Jamaïque","Trinité-et-Tobago"),
+Q(4,"Musique","Le merengue est né dans quel pays ?","La République dominicaine","Cuba","Haïti","Porto Rico"),
+Q(4,"Géographie","Quelle île de Guadeloupe est surnommée la « Grande Galette » ?","Marie-Galante","La Désirade","Terre-de-Haut","Saint-Barthélemy"),
+Q(4,"Géographie","Quel archipel guadeloupéen comprend Terre-de-Haut et Terre-de-Bas ?","Les Saintes","Les Grenadines","Les Bahamas","Les îles Turques"),
+Q(4,"Gastronomie","Quel plat créole est parfumé avec une poudre d’épices jaune ?","Le colombo","Les accras","Le blaff","La fricassée"),
+Q(4,"Gastronomie","Le blaff est une spécialité à base de quoi ?","Poisson ou fruits de mer","Porc","Banane plantain","Riz et haricots"),
+Q(4,"Histoire","Quel explorateur est arrivé aux Antilles en 1492 ?","Christophe Colomb","Magellan","Vasco de Gama","Pedro Cabral"),
+Q(4,"Culture","Quelle religion afro-caribéenne est née à Haïti ?","Le vaudou","Le rastafarisme","La santería","L’obeah"),
+Q(5,"Histoire","En quelle année Haïti a-t-il proclamé son indépendance ?","1804","1791","1825","1848"),
+Q(5,"Histoire","Quel dirigeant a proclamé l’indépendance d’Haïti en 1804 ?","Jean-Jacques Dessalines","Toussaint Louverture","Henri Christophe","Alexandre Pétion"),
+Q(5,"Géographie","Quelle est la capitale de la Dominique ?","Roseau","Castries","Kingstown","Basseterre"),
+Q(5,"Géographie","Quelle est la capitale de Sainte-Lucie ?","Castries","Roseau","Saint-Georges","Port-d’Espagne"),
+Q(5,"Géographie","Quelle est la capitale de la Barbade ?","Bridgetown","Kingston","Nassau","Willemstad"),
+Q(5,"Géographie","Quelle est la capitale de Trinité-et-Tobago ?","Port-d’Espagne","San Fernando","Scarborough","Chaguanas"),
+Q(5,"Musique","Quel chanteur cubain a joué dans le Buena Vista Social Club ?","Compay Segundo","Bob Marley","Harry Belafonte","Shaggy"),
+Q(5,"Culture","Quel poète martiniquais a cofondé le mouvement de la négritude ?","Aimé Césaire","Édouard Glissant","Frantz Fanon","Patrick Chamoiseau"),
+Q(5,"Culture","Quel écrivain martiniquais a reçu le prix Goncourt en 1992 pour « Texaco » ?","Patrick Chamoiseau","Aimé Césaire","Édouard Glissant","Raphaël Confiant"),
+Q(5,"Sport","La yole ronde est un bateau utilisé pour quelle compétition en Martinique ?","Les courses à la voile","La pêche à la baleine","La plongée","Le surf"),
+Q(6,"Géographie","Quelle île est surnommée « l’île nature » de la Caraïbe ?","La Dominique","Sainte-Lucie","La Grenade","Montserrat"),
+Q(6,"Géographie","Quelle île est surnommée l’île aux épices ?","La Grenade","La Barbade","Antigua","Tobago"),
+Q(6,"Histoire","Qui était « Papa Doc », dictateur d’Haïti ?","François Duvalier","Jean-Bertrand Aristide","Jean-Claude Duvalier","Jean-Jacques Dessalines"),
+Q(6,"Culture","Quelle île caribéenne est à l’origine du limbo, danse sous une barre ?","Trinidad","Haïti","Cuba","La Martinique"),
+Q(6,"Musique","De quel pays vient Celia Cruz, reine de la salsa ?","Cuba","Porto Rico","La Jamaïque","Haïti"),
+Q(6,"Gastronomie","Quel est le plat national de la Jamaïque, à base d’ackee ?","Ackee et poisson salé","Poulet jerk","Riz aux pois rouges","Patty au bœuf"),
+Q(6,"Culture","Quel empereur est vénéré par les rastafaris ?","Haïlé Sélassié","Ménélik II","Mengistu","Tewodros II"),
+Q(6,"Histoire","Quel ouragan a dévasté Saint-Martin et Saint-Barthélemy en 2017 ?","Irma","Maria","Hugo","Katrina"),
+Q(6,"Histoire","Quel ouragan a durement frappé la Guadeloupe en 1989 ?","Hugo","Irma","Dean","Maria"),
+Q(6,"Géographie","Quelle est la commune la plus peuplée de Guadeloupe ?","Les Abymes","Pointe-à-Pitre","Baie-Mahault","Le Gosier"),
+Q(7,"Histoire","En quelle année la révolution cubaine a-t-elle triomphé ?","1959","1953","1962","1968"),
+Q(7,"Histoire","Quelle crise de 1962 a opposé les États-Unis et l’URSS à propos de Cuba ?","La crise des missiles","La crise de Suez","La crise de Berlin","La crise du Golfe"),
+Q(7,"Histoire","Quelle colonie française était surnommée « la Perle des Antilles » ?","Saint-Domingue","La Martinique","La Guadeloupe","Sainte-Lucie"),
+Q(7,"Histoire","En quelle année la France a-t-elle commencé à coloniser la Guadeloupe et la Martinique ?","1635","1492","1685","1763"),
+Q(7,"Histoire","Comment s’appelle le texte de 1685 qui encadrait l’esclavage dans les colonies françaises ?","Le Code noir","Le Code civil","Le Code pénal","Le Code Napoléon"),
+Q(7,"Musique","Comment s’appelait le groupe de Bob Marley ?","The Wailers","The Skatalites","Third World","Black Uhuru"),
+Q(7,"Musique","Quel style cubain est à l’origine de la salsa ?","Le son cubain","Le zouk","Le kompa","Le calypso"),
+Q(7,"Culture","Quel tissu à carreaux colorés est emblématique des tenues antillaises ?","Le madras","Le wax","Le batik","Le tartan"),
+Q(7,"Géographie","Quelle est la capitale de la Grenade ?","Saint-Georges","Kingstown","Castries","Basseterre"),
+Q(7,"Géographie","Quelle est la capitale de Saint-Kitts-et-Nevis ?","Basseterre","Roseau","Plymouth","Charlestown"),
+Q(8,"Géographie","Quelle est la capitale d’Antigua-et-Barbuda ?","Saint John’s","Basseterre","Roseau","Bridgetown"),
+Q(8,"Géographie","Quel est le plus petit pays des Amériques par sa superficie ?","Saint-Kitts-et-Nevis","La Grenade","La Barbade","Saint-Vincent-et-les-Grenadines"),
+Q(8,"Histoire","Qui fut le premier Premier ministre de Trinité-et-Tobago ?","Eric Williams","Norman Manley","Grantley Adams","Michael Manley"),
+Q(8,"Histoire","Quel héros jamaïcain a mené la rébellion de Morant Bay en 1865 ?","Paul Bogle","Marcus Garvey","Nanny","Sam Sharpe"),
+Q(8,"Histoire","Quel militant jamaïcain a fondé l’UNIA, association panafricaine ?","Marcus Garvey","Paul Bogle","Claude McKay","Bob Marley"),
+Q(8,"Histoire","Quel officier s’est fait exploser à Matouba en 1802 pour résister au rétablissement de l’esclavage ?","Louis Delgrès","Toussaint Louverture","Magloire Pélage","Jean-Jacques Dessalines"),
+Q(8,"Histoire","Qui était la Mulâtresse Solitude ?","Une résistante à l’esclavage en Guadeloupe","Une reine du carnaval","Une chanteuse de gwo ka","Une écrivaine de Martinique"),
+Q(8,"Culture","Quelle écrivaine guadeloupéenne a écrit « Moi, Tituba sorcière » ?","Maryse Condé","Simone Schwarz-Bart","Gisèle Pineau","Marie-Magdeleine Carbet"),
+Q(8,"Culture","Quel écrivain martiniquais est l’auteur de « Poétique de la Relation » ?","Édouard Glissant","Aimé Césaire","Frantz Fanon","Patrick Chamoiseau"),
+Q(8,"Culture","Quel psychiatre martiniquais a écrit « Peau noire, masques blancs » ?","Frantz Fanon","Aimé Césaire","Édouard Glissant","Patrick Chamoiseau"),
+Q(9,"Culture","Quel poème d’Aimé Césaire, publié en 1939, est un texte fondateur de la négritude ?","Cahier d’un retour au pays natal","Discours sur le colonialisme","Les Armes miraculeuses","Moi, laminaire"),
+Q(9,"Histoire","En quelle année la Guadeloupe et la Martinique sont-elles devenues des départements français ?","1946","1848","1958","1982"),
+Q(9,"Histoire","Quel poète a été maire de Fort-de-France de 1945 à 2001 ?","Aimé Césaire","Victor Schœlcher","Frantz Fanon","Édouard Glissant"),
+Q(9,"Géographie","Quel est le point culminant de la Dominique ?","Le Morne Diablotins","Le Morne Trois Pitons","La Soufrière","La Montagne Pelée"),
+Q(9,"Géographie","Quel est le plus haut sommet des Caraïbes ?","Le Pico Duarte","Le Pic la Selle","Le Blue Mountain Peak","Le Pico Turquino"),
+Q(9,"Géographie","Quelle est la plus grande île de l’archipel de la Guadeloupe ?","Basse-Terre","Grande-Terre","Marie-Galante","La Désirade"),
+Q(9,"Gastronomie","Quel fruit antillais est appelé « soursop » en anglais ?","Le corossol","La carambole","La goyave","Le maracudja"),
+Q(9,"Gastronomie","Le matété est un plat de Guadeloupe à base de quoi ?","Crabes et riz","Morue et banane","Igname et porc","Poulet et lentilles"),
+Q(9,"Culture","Quel pays organise le festival Crop Over ?","La Barbade","Trinité-et-Tobago","La Jamaïque","La Grenade"),
+Q(9,"Sport","Quel judoka né à Pointe-à-Pitre est champion olympique ?","Teddy Riner","David Douillet","Djamel Bouras","Stéphane Traineau"),
+Q(10,"Histoire","Quel événement a détruit en grande partie Pointe-à-Pitre en 1843 ?","Un tremblement de terre","Une éruption","Un incendie","Un cyclone"),
+Q(10,"Histoire","Quelle cérémonie d’août 1791 est considérée comme le début de la révolution haïtienne ?","Bois-Caïman","Vertières","Crête-à-Pierrot","Fort-Dauphin"),
+Q(10,"Histoire","Quelle bataille de 1803 a scellé la défaite de l’armée française en Haïti ?","Vertières","Bois-Caïman","Crête-à-Pierrot","Ravine-à-Couleuvres"),
+Q(10,"Histoire","Quel général a été envoyé par Napoléon en 1802 pour rétablir l’esclavage en Guadeloupe ?","Richepanse","Leclerc","Rochambeau","Lacrosse"),
+Q(10,"Géographie","Quel pays caribéen est un archipel de plus de 700 îles ?","Les Bahamas","Les Grenadines","Les îles Vierges","Les îles Caïmans"),
+Q(10,"Géographie","Le nom de la Dominique vient du latin pour quel jour de la semaine ?","Dimanche","Lundi","Samedi","Vendredi"),
+Q(10,"Géographie","Quelle île de Guadeloupe doit son nom à la « terre désirée » aperçue par Colomb en 1493 ?","La Désirade","Marie-Galante","Terre-de-Haut","Petite-Terre"),
+Q(10,"Culture","Quel peuple amérindien a donné son nom à la mer des Caraïbes ?","Les Caraïbes (Kalinago)","Les Taïnos","Les Mayas","Les Incas"),
+Q(10,"Culture","Quel est le nom amérindien de la Guadeloupe, « l’île aux belles eaux » ?","Karukera","Madinina","Ayiti","Wai’tukubuli"),
+Q(10,"Culture","Que signifie « Ayiti », nom taïno d’Haïti ?","Terre de hautes montagnes","Île aux belles eaux","Terre du soleil","Île aux fleurs")
+];
+function tollCost(p){return p<=3?5:p<=6?6:7}
+var PN=["Découverte","Touriste","Curieux","Habitué","Local","Connaisseur","Passionné","Expert","Maître","Légende"];
+function mult(p){return p<=3?1:p<=6?2:p<=9?3:4}
+var PTS=[3,2,1],st={},coinsTot=0,likeB=null,ws=null,auto=false,AC=null;
+function $(i){return document.getElementById(i)}
+function show(id){["setup","splash","game","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});anim($(id),"enter")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function anim(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+(function(){var b=$("bg"),em=["🌴","🍍","🥥","🌺","🐚","☀️","🥁","🌊"];for(var i=0;i<14;i++){var e=document.createElement("span");e.textContent=em[i%em.length];e.style.left=(i*7.3+Math.random()*5)+"%";e.style.fontSize=(24+Math.random()*30)+"px";e.style.animationDuration=(16+Math.random()*16)+"s";e.style.animationDelay=(-Math.random()*20)+"s";b.appendChild(e)}})();
+function beep(f,d,ty,t0,v){if(!$("snd").checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(t0||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||0.15,s);g.gain.exponentialRampToValueAtTime(0.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function sWin(){[523,659,784,1047].forEach(function(f,i){beep(f,0.25,"triangle",i*0.09)})}
+function sLose(){beep(220,0.35,"sawtooth",0);beep(165,0.5,"sawtooth",0.2)}
+function sTick(){beep(880,0.08,"square",0,0.08)}
+function sGold(){[659,880,1175,1568].forEach(function(f,i){beep(f,0.2,"sine",i*0.07)})}
+function sBlock(){beep(300,0.12,"square",0,0.1);beep(450,0.2,"square",0.1,0.1)}
+function say(t){$("com").textContent=t;anim($("com"),"pop");anim($("comwrap"),"talk");if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/@/g,""));u.lang="fr-FR";u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}}
+function toast(t){var box=$("toasts");while(box.children.length>=2)box.removeChild(box.firstChild);var d=document.createElement("div");d.className="toast";d.textContent=t;box.appendChild(d);setTimeout(function(){d.remove()},3500)}
+function confetti(){var f=$("fx"),em=["🎉","🌴","🥁","⭐","🎊","🍍"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"%";s.style.animationDuration=(1.6+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*0.4)+"s";f.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),3800)}}
+function flashLose(){var m=$("main"),r=$("red");m.classList.remove("shake");r.classList.remove("on");void m.offsetWidth;m.classList.add("shake");r.classList.add("on")}
+function rank(){return Object.keys(st.sc||{}).map(function(k){return[k,st.sc[k]]}).sort(function(a,b){return b[1]-a[1]})}
+function tag(n){return (st.shield&&st.shield[n]?" 🛡️":"")+(st.dbl&&st.dbl[n]?" ✨":"")}
+function lines(box,n){box.innerHTML="";var r=rank().slice(0,n);if(!r.length){box.textContent="Aucun point pour l’instant";return}
+  r.forEach(function(x,i){var d=document.createElement("div");d.className="lb";d.textContent=(["🥇","🥈","🥉"][i]||(i+1)+".")+" "+x[0]+" — "+x[1]+tag(x[0]);box.appendChild(d)})}
+function renderTop(){lines($("top"),5);var dl=$("names");dl.innerHTML="";Object.keys(st.sc||{}).forEach(function(k){var o=document.createElement("option");o.value=k;dl.appendChild(o)})}
+function add(p,n){st.sc[p]=Math.max(0,(st.sc[p]||0)+n)}
+/* connexion TikTok */
+function connectTT(){
+  var u=$("tt").value.trim().replace(/^@/,"");if(!u)return;
+  $("cs").textContent="Connexion en cours…";
+  try{if(ws)ws.close()}catch(x){}
+  try{
+    ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);
+    ws.onopen=function(){ws.send(JSON.stringify({type:"connect",username:u}))};
+    ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.type==="status"){auto=m.ok===true;$("cs").textContent=m.text}
+      else if(m.type==="chat"){onChat(m.user,m.text)}
+      else if(m.type==="gift"){onGift(m.user,m.coins)}
+      else if(m.type==="likes"){onLikes(m.total)}};
+    ws.onclose=function(){if(auto){auto=false;$("cs").textContent="Connexion perdue : mode manuel."}};
+    ws.onerror=function(){auto=false;$("cs").textContent="Serveur introuvable : mode manuel."};
+  }catch(x){$("cs").textContent="Serveur introuvable : mode manuel."}
+}
+function onChat(u,t){
+  if(!auto||!st.list||st.rev||$("game").classList.contains("hide"))return;
+  var m=/^\s*([ABCD])\s*[.!)]?\s*$/i.exec(String(t||""));if(!m||st.ans[u])return;
+  st.ans[u]=true;
+  var q=st.list[st.i];
+  if("ABCD".indexOf(m[1].toUpperCase())===q.a)givePts(u);
+}
+/* interactions : cadeaux et likes */
+function coinsText(){$("coins").textContent="💰 "+coinsTot+" pièce"+(coinsTot>1?"s":"")+" reçue"+(coinsTot>1?"s":"")}
+function onGift(user,coins){
+  coins=Math.max(0,Math.floor(Number(coins)||0));if(!coins)return;
+  user=String(user||"@inconnu");
+  coinsTot+=coins;coinsText();
+  if(st.mode==="toll"){contribute(user,coins);return}
+  if(!st.sc||$("game").classList.contains("hide"))return;
+  var r=rank(),lead=r[0],target=null;
+  if(lead&&lead[0]!==user)target=lead[0];else if(r[1])target=r[1][0];
+  function hit(n){
+    if(!target)return{s:"none"};
+    if(st.shield[target]){delete st.shield[target];renderTop();sBlock();return{s:"shield"}}
+    var cur=st.sc[target]||0;if(cur<=0)return{s:"zero"};
+    var l=Math.min(n,cur);st.sc[target]=cur-l;renderTop();flashLose();sLose();return{s:"hit",l:l}
+  }
+  var res;
+  if(coins>=100){
+    res=hit(3);
+    if(res.s==="hit"){toast("💣 BOMBE de "+user+" : "+target+" perd "+res.l+" points !");say("Boum ! "+user+" lance une bombe ! "+target+" perd "+res.l+" points !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" encaisse la bombe !");say("Le bouclier de "+target+" encaisse la bombe de "+user+" !")}
+    else{toast("💣 "+user+" lance une bombe dans le vide");say("La bombe de "+user+" ne touche personne.")}
+  }else if(coins>=30){
+    st.dbl[user]=true;renderTop();sGold();confetti();
+    toast("✨ "+user+" double son prochain gain !");say(user+" active le double points ! Son prochain gain sera doublé !");
+  }else if(coins>=10){
+    res=hit(1);
+    if(res.s==="hit"){add(user,1);renderTop();toast("🦹 "+user+" vole 1 point à "+target+" !");say(user+" vole un point à "+target+" ! Quel culot !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le vol de "+user);say(target+" bloque le vol de "+user+" avec son bouclier !")}
+    else{toast("🦹 "+user+" n’a personne à voler");say(user+" tente un vol, mais personne n’a de points à prendre.")}
+  }else if(coins>=5){
+    st.shield[user]=true;renderTop();sBlock();confetti();
+    toast("🛡️ "+user+" se protège d’une attaque !");say(user+" active un bouclier ! La prochaine attaque sera bloquée !");
+  }else{
+    res=hit(1);
+    if(res.s==="hit"){toast("💥 "+user+" sabote "+target+" : moins 1 point !");say(user+" sabote "+target+" ! Moins 1 point !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le sabotage de "+user);say(target+" bloque le sabotage de "+user+" grâce à son bouclier !")}
+    else{toast("💥 "+user+" n’a personne à saboter");say(user+" voulait saboter quelqu’un, mais personne n’a de points.")}
+  }
+}
+function onLikes(total){
+  var b=Math.floor((Number(total)||0)/300);
+  if(likeB===null){likeB=b;return}
+  if(b>likeB){likeB=b;triggerGold(b*300)}
+}
+function triggerGold(n){
+  if(!st.sc||!st.list)return;
+  st.goldNext=true;sGold();toast("⭐ "+n+" likes ! La prochaine question est en or");
+  say("Les likes pleuvent ! La prochaine question sera en or, avec des points doublés !");
+}
+/* déroulement */
+function startGame(){
+  var a=parseInt($("pf").value,10),b=parseInt($("pt").value,10);if(a>b){var t=a;a=b;b=t}
+  st={sc:{},from:a,to:b,p:a,i:0,list:[],tm:parseInt($("tm").value,10),t:null,n:null,rev:false,got:[],gotPts:[],ans:{},shield:{},dbl:{},streak:{},goldNext:false,gold:false,mode:""};
+  coinsText();startPalier();
+}
+function startPalier(){
+  var p=st.p,x=mult(p);st.mode="intro";st.toll=null;$("toll").classList.add("hide");
+  st.list=shuffle(QS.filter(function(q){return q.p===p})).map(function(q){var o=shuffle([q.r].concat(q.w));return{c:q.c,q:q.q,o:o,a:o.indexOf(q.r)}});
+  st.i=0;
+  $("spT").textContent="Palier "+p+" · "+PN[p-1];
+  $("spS").textContent=st.list.length+" questions"+(x>1?" · points x"+x:"")+" · la dernière est en or";
+  $("cd").textContent="";$("spB").classList.add("hide");$("spGo").textContent="Lancer le palier";$("spGo").classList.remove("hide");
+  show("splash");renderTop();
+  say(p===st.from?"Bienvenue dans le Quiz Caraïbes ! Palier "+p+", "+PN[p-1]+". Tapez vos réponses dans le chat !":p===10?"Dernier palier, la légende ! Les points sont multipliés par quatre !":"Palier "+p+", "+PN[p-1]+" !"+(x>mult(p-1)?" Les points sont multipliés par "+x+" !":""));
+}
+function countdown(cb){var n=3;$("spGo").classList.add("hide");$("cd").textContent=n;anim($("cd"),"zoom");sTick();
+  var t=setInterval(function(){n--;if(n<=0){clearInterval(t);$("cd").textContent="";cb()}else{$("cd").textContent=n;anim($("cd"),"zoom");sTick()}},1300)}
+function ask(){
+  var q=st.list[st.i],x=mult(st.p);
+  st.gold=st.goldNext||st.i===st.list.length-1;st.goldNext=false;
+  $("num").textContent="Palier "+st.p+" · "+(st.i+1)+"/"+st.list.length+(x>1?" · x"+x:"");
+  $("cat").textContent=q.c;$("q").textContent=q.q;anim($("q"),"pop");
+  $("q").classList.toggle("gold",st.gold);$("goldtag").classList.toggle("hide",!st.gold);
+  var h="";q.o.forEach(function(t,k){h+='<div class="opt" id="o'+k+'"><em>'+"ABCD".charAt(k)+'</em><span></span></div>'});
+  $("opts").innerHTML=h;q.o.forEach(function(t,k){$("o"+k).lastChild.textContent=t});
+  $("who").value="";st.got=[];st.gotPts=[];st.ans={};st.rev=false;showGot();renderTop();
+  if(st.gold){sGold();say("Question en or ! Les points sont doublés !")}
+  st.left=st.tm;st.lt=99;tick();clearInterval(st.t);
+  st.t=setInterval(function(){st.left-=0.1;tick();var c=Math.ceil(st.left);if(st.left<=3&&st.left>0&&c!==st.lt){st.lt=c;sTick()}if(st.left<=0){reveal()}},100);
+}
+function tick(){$("bar").style.width=Math.max(0,st.left/st.tm*100)+"%";$("bar").style.background=st.left<=3?"var(--r)":"var(--y)";$("bar").classList.toggle("hot",st.left<=3&&st.left>0)}
+function showGot(){$("got").textContent=st.got.length?st.got.map(function(p,i){return (i+1)+". "+p+" +"+st.gotPts[i]}).join("   "):"Pseudo puis Entrée à chaque bonne réponse (3, 2, 1 points)"}
+function addPts(){var p=$("who").value.trim();$("who").value="";givePts(p)}
+function givePts(p){
+  if(!p||st.got.length>=3||st.got.indexOf(p)>=0)return;
+  var pos=st.got.length,pts=PTS[pos]*mult(st.p)*(st.gold?2:1),dbl=!!st.dbl[p];
+  if(dbl){pts*=2;delete st.dbl[p]}
+  var before=rank()[0];
+  add(p,pts);st.got.push(p);st.gotPts.push(pts);
+  st.streak[p]=(st.streak[p]||0)+1;var bonus=st.streak[p]%3===0;if(bonus)add(p,1);
+  showGot();renderTop();
+  var now=rank()[0];
+  if(pos===0){sWin();confetti()}else{beep(660,0.15,"triangle")}
+  var extra=(dbl?" Double points !":"")+(bonus?" Série de trois, point bonus !":"");
+  if(bonus)toast("🔥 "+p+" : 3 bonnes réponses d’affilée, +1 point");
+  if(before&&now[0]===p&&before[0]!==p){flashLose();say(p+" prend la tête du classement ! "+before[0]+" perd la première place !"+extra)}
+  else say((pos===0?pick(["Quelle rapidité, "+p+" !","Bravo "+p+", le plus rapide !",p+" est en feu !"])+" Plus "+pts+" points.":pos===1?p+" juste derrière !":"Et "+p+" complète le podium de la question !")+extra);
+  if(auto&&st.got.length>=3)setTimeout(reveal,1500);
+}
+function reveal(){
+  if(st.rev)return;st.rev=true;clearInterval(st.t);st.left=Math.max(st.left,0);tick();
+  var q=st.list[st.i];q.o.forEach(function(t,k){$("o"+k).classList.add(k===q.a?"ok":"ko")});
+  Object.keys(st.streak).forEach(function(u){if(st.got.indexOf(u)<0)st.streak[u]=0});
+  if(!st.got.length){sLose();flashLose();say(pick(["Aïe, personne n’a trouvé !","Silence dans le chat !","Raté pour tout le monde !"])+" La bonne réponse : "+q.o[q.a]+".")}
+  clearTimeout(st.n);st.n=setTimeout(next,4500);
+}
+function next(){clearTimeout(st.n);clearInterval(st.t);st.i++;if(st.i>=st.list.length){endPalier()}else{ask()}}
+function endPalier(){
+  var r=rank();
+  if(st.p>=st.to){finish();return}
+  $("spT").textContent="Palier "+st.p+" terminé";$("spS").textContent="Classement provisoire";$("cd").textContent="";
+  lines($("spB"),5);$("spB").classList.remove("hide");
+  var lead=r.length?r[0][0]+" mène avec "+r[0][1]+" points. ":"Personne n’a encore marqué. ";
+  if($("tlon").value==="1"){
+    var need=tollCost(st.p);st.mode="toll";st.toll={need:need,have:0,donors:{}};
+    $("spGo").classList.add("hide");$("toll").classList.remove("hide");renderToll();show("splash");
+    say("Fin du palier "+st.p+" ! "+lead+"Pour débloquer le palier "+(st.p+1)+", il faut "+need+" pièces. Envoyez vos cadeaux !");
+  }else{
+    st.mode="recap";$("spGo").textContent="Palier suivant";$("spGo").classList.remove("hide");show("splash");
+    say("Fin du palier "+st.p+" ! "+lead);
+  }
+}
+function renderToll(){
+  var t=st.toll;if(!t)return;
+  var have=Math.min(t.have,t.need);
+  $("tollInfo").textContent="Pour débloquer le palier "+(st.p+1)+" · "+PN[st.p]+" :";
+  $("tollTxt").textContent="🎁 "+have+" / "+t.need+" pièces";
+  $("tbar").style.width=Math.min(100,t.have/t.need*100)+"%";
+  var box=$("donors");box.innerHTML="";
+  Object.keys(t.donors).map(function(k){return[k,t.donors[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5).forEach(function(x,i){var d=document.createElement("div");d.className="lb";d.textContent=(["🥇","🥈","🥉"][i]||(i+1)+".")+" "+x[0]+" — "+x[1]+" pièce"+(x[1]>1?"s":"");box.appendChild(d)});
+}
+function contribute(user,coins){
+  var t=st.toll;if(!t||st.mode!=="toll")return;
+  t.have+=coins;t.donors[user]=(t.donors[user]||0)+coins;renderToll();
+  if(t.have>=t.need){unlock(user)}
+  else{beep(660,0.15,"triangle");toast("🎁 "+user+" ajoute "+coins+" pièce"+(coins>1?"s":"")+" ("+t.have+"/"+t.need+")");say("Merci "+user+" ! Plus que "+(t.need-t.have)+" pièce"+(t.need-t.have>1?"s":"")+" pour débloquer le palier !")}
+}
+function unlock(user){
+  if(st.mode!=="toll")return;st.mode="unlocked";
+  sWin();confetti();
+  if(user){toast("🔓 "+user+" débloque le palier "+(st.p+1)+" !");say("Palier débloqué grâce à "+user+" ! Merci à tous pour vos cadeaux !")}
+  else{toast("🔓 Palier "+(st.p+1)+" offert");say("Le palier "+(st.p+1)+" est offert par l’animateur !")}
+  setTimeout(function(){st.p++;startPalier()},2800);
+}
+function finish(){
+  var r=rank();$("win").textContent=r.length?"🏆 "+r[0][0]+" gagne !":"Personne n’a marqué";anim($("win"),"pop");$("win").classList.add("trophy");
+  var b=$("board");b.innerHTML="";
+  r.slice(0,10).forEach(function(x,i){var d=document.createElement("div");d.className="line";d.textContent=(i+1)+". "+x[0]+" — "+x[1]+" pt";b.appendChild(d)});
+  show("end");sWin();confetti();
+  say(r.length?"La partie est terminée ! "+r[0][0]+" remporte le Quiz Caraïbes avec "+r[0][1]+" points ! Félicitations !":"La partie est terminée, mais personne n’a marqué !");
+}
+/* écran d’accueil */
+(function(){
+  var pals=$("pals"),pf=$("pf"),pt=$("pt");
+  for(var i=1;i<=10;i++){
+    var b=document.createElement("b");b.textContent=i;b.style.background="hsl("+(170+(i-1)*20)+",75%,62%)";b.style.animationDelay=(i*0.05)+"s";pals.appendChild(b);
+    [pf,pt].forEach(function(sel){var o=document.createElement("option");o.value=i;o.textContent="Palier "+i;sel.appendChild(o)});
+  }
+  pf.value="1";pt.value="10";
+})();
+$("ttb").onclick=connectTT;
+$("go").classList.add("go-pulse");
+$("go").onclick=function(){startGame();$("manrow").classList.toggle("hide",auto)};
+$("spGo").onclick=function(){if(st.mode==="intro"){countdown(function(){show("game");ask()})}else{st.p++;startPalier()}};
+$("reveal").onclick=reveal;$("next").onclick=next;$("add").onclick=addPts;
+$("who").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();addPts()}};
+$("gbtn").onclick=function(){onGift($("gwho").value.trim()||"@testeur",parseInt($("gs").value,10))};
+$("lbtn").onclick=function(){triggerGold(300)};
+$("tadd").onclick=function(){if(st.mode==="toll")contribute($("twho").value.trim()||"@testeur",parseInt($("ta").value,10))};
+$("tskip").onclick=function(){unlock(null)};
+$("again").onclick=function(){show("setup")};
+</script>
+</body>
+</html>
