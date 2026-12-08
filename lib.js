@@ -4,10 +4,17 @@ export function userId(d) {
   return u.uniqueId || u.displayId || u.nickname || (d && d.uniqueId) || null;
 }
 
+function userPic(d) {
+  const u = (d && d.user) || {};
+  const p = u.profilePicture || u.avatarThumb || u.avatarMedium || {};
+  const url = (p.url && p.url[0]) || (p.urls && p.urls[0]) || (p.urlList && p.urlList[0]) || (typeof p === "string" ? p : "") || u.profilePictureUrl || "";
+  return typeof url === "string" && url.startsWith("https://") ? url : null;
+}
+
 export function parseChat(d) {
   const id = userId(d);
   const text = d && (d.comment !== undefined ? d.comment : d.content);
-  return id && typeof text === "string" ? { user: "@" + id, text } : null;
+  return id && typeof text === "string" ? { user: "@" + id, text, pic: userPic(d) } : null;
 }
 
 // Renvoie { user, coins, name } quand un cadeau est terminé, sinon null
