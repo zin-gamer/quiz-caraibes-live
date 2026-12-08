@@ -274,6 +274,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label for="vcase">Réponses acceptées dans le chat</label>
 <select id="vcase"><option value="any">A, B, C, D (majuscules ou minuscules)</option><option value="up" selected>A, B, C, D en majuscules seulement</option></select>
 <label class="chk"><input type="checkbox" id="mus" checked> Musique d’ambiance</label>
+<label for="mstyle">Style de la musique</label><div class="row"><select id="mstyle"><option value="gwoka" selected>Gwoka : tambours ka et chacha</option><option value="zouk">Zouk-gwoka : groove avec basse et piano</option></select><button id="mprev" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 </div>
 <div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
 <button id="go">Lancer la partie</button>
@@ -466,8 +467,24 @@ function mKa(t,v,f0){var o=AC.createOscillator(),g=AC.createGain();o.type="sine"
 var GW=[{b:45,v:[60,64,67,71]},{b:50,v:[62,65,69,72]},{b:43,v:[59,62,65,67]},{b:48,v:[60,64,67,71]}],
  MK=[[3,5,7],[1,3,6,7],[2,3,5],[3,6,7]],
  LD=[[[0,76,.5],[2,74,.25],[3,72,.25],[5,69,.5],[7,72,.2]],null,[[0,79,.5],[3,76,.3],[5,74,.3],[6,72,.3]],[[1,72,.25],[3,69,.5],[6,67,.25],[7,69,.25]]];
+var GM=[[2,4,5,8,10,11],[1,4,5,7,10],[2,5,6,8,9,11],[2,4,8,10,11]],GL=[null,[[0,76,.5],[3,74,.35],[6,72,.35],[8,69,.55]],null,[[0,79,.45],[2,76,.3],[4,74,.3],[6,72,.3],[9,69,.65]]],GT=[0,2,3,5,6,8,9,11];
+function gStep(t,n){
+  var k=n%12,c=Math.floor(n/12)%4;
+  /* boula : tambour grave, pulsation en 6/8 */
+  if(k%3===0)mKa(t,k===0?.34:k===6?.27:.2,k===0?150:125);
+  /* makè : tambour qui improvise, claques et sons ouverts */
+  var i=GM[c].indexOf(k);
+  if(i>=0){if(i%2===0){mNoise(t,.06,.1,1800);mTone(430,t,.06,"triangle",.1)}else{mKa(t,.17,270)}}
+  /* chacha (hochet) */
+  mNoise(t,.04,k%3===0?.065:.03,7000);
+  /* ti-bwa (bambou frappé) */
+  if(GT.indexOf(k)>=0){mTone(1900,t,.03,"square",.022);mNoise(t,.02,.03,4500)}
+  /* flûte en appel-réponse, un cycle sur deux */
+  var L=GL[c];if(L)L.forEach(function(x){if(x[0]===k){var f=mf(x[1]);mTone(f,t,x[2]*1.3,"triangle",.06);mTone(f*2,t,x[2],"sine",.02);mTone(f*1.004,t+.012,x[2],"sine",.03)}});
+}
 function mStep(t,n){
   if(MU.mode==="sus"){susStep(t,n);return}
+  if($("mstyle").value==="gwoka"){gStep(t,n);return}
   var bar=Math.floor(n/8)%4,k=n%8,c=GW[bar];
   /* ka (gwoka) : boula grave régulier + makè qui claque */
   if(k%2===0)mKa(t,k===0||k===4?.26:.15,k===0?190:160);
@@ -484,8 +501,8 @@ function mStep(t,n){
   /* flûte / voix : appel-réponse */
   var L=LD[bar];if(L)L.forEach(function(x){if(x[0]===k){var f=mf(x[1]);mTone(f,t,x[2]*1.15,"triangle",.06);mTone(f*2,t,x[2],"sine",.02);mTone(f*1.004,t+.01,x[2],"sine",.03)}});
 }
-function musTick(){if(!MU.on||!AC)return;while(MU.next<AC.currentTime+.3){mStep(MU.next,MU.step);MU.next+=(MU.mode==="sus"?.3:.3125);MU.step++}}
-function musMode(m){MU.mode=m;MU.int=0;MU.base=m==="sus"?.5:1.1;if(m==="sus")MU.step=0;try{if(MU.g)MU.g.gain.setTargetAtTime(MU.base*($("comwrap").classList.contains("speaking")?.3:1),AC.currentTime,.1)}catch(e){}}
+function musTick(){if(!MU.on||!AC)return;while(MU.next<AC.currentTime+.3){mStep(MU.next,MU.step);MU.next+=(MU.mode==="sus"?.3:$("mstyle").value==="gwoka"?.19:.3125);MU.step++}}
+function musMode(m){MU.mode=m;MU.int=0;MU.base=m==="sus"?.5:1.1;MU.step=0;try{if(MU.g)MU.g.gain.setTargetAtTime(MU.base*($("comwrap").classList.contains("speaking")?.3:1),AC.currentTime,.1)}catch(e){}}
 function musStart(){if(MU.on||!$("mus").checked)return;try{musInit();MU.on=true;MU.mode="amb";MU.next=AC.currentTime+.15;MU.step=0;MU.t=setInterval(musTick,90)}catch(e){MU.on=false}}
 function musStop(){if(!MU.on)return;MU.on=false;clearInterval(MU.t);try{var g=MU.g;MU.g=null;g.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(function(){try{g.disconnect()}catch(e){}},1500)}catch(e){}}
 function musDuck(b){try{if(MU.g)MU.g.gain.setTargetAtTime(b?MU.base*.3:MU.base,AC.currentTime,.15)}catch(e){}}
@@ -711,7 +728,7 @@ function reveal(){
   Object.keys(st.streak).forEach(function(u){if(st.got.indexOf(u)<0)st.streak[u]=0});
   var ans="La bonne réponse était "+"ABCD".charAt(q.a)+", "+q.o[q.a]+". ";
   sHit();
-  var tot=(st.cnt||[0,0,0,0]).reduce(function(a,b){return a+b},0),vs=tot+" spectateur"+(tot>1?"s ont":" a")+" répondu. ";
+  var tot=Math.max(st.got.length,(st.cnt||[0,0,0,0]).reduce(function(a,b){return a+b},0)),vs=tot+" spectateur"+(tot>1?"s ont":" a")+" répondu. ";
   if(!st.got.length){sLose();flashLose();say((tot?vs+"Mais personne n’a trouvé ! ":pick(["Personne n’a répondu à cette question ! ","Aucune réponse dans le chat ! "]))+ans)}
   else{
     var r=applyResults();showGot();renderTop();sWin();confetti();
@@ -792,6 +809,8 @@ try{VSEL=localStorage.getItem("qc_voice")||""}catch(e){}
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 $("vsel").onchange=function(){VSEL=this.value;try{localStorage.setItem("qc_voice",VSEL)}catch(e){}};
 $("vtest").onclick=function(){var was=$("voice").checked;$("voice").checked=true;say("Bienvenue au Quiz Caraïbes ! ... Je suis votre commentateur. ... Alors, quelle est la capitale de la Guadeloupe ? ... Et la bonne réponse est… Basse-Terre !");$("voice").checked=was};
+var mpT=0;$("mprev").onclick=function(){clearTimeout(mpT);if(MU.on){musStop();return}var was=$("mus").checked;$("mus").checked=true;musStart();$("mus").checked=was;mpT=setTimeout(musStop,12000)};
+$("mstyle").onchange=function(){if(MU.on){MU.step=0}};
 $("again").onclick=function(){musStop();show("setup")};
 $("mus").onchange=function(){if(!$("mus").checked)musStop();else if(!$("game").classList.contains("hide")||!$("splash").classList.contains("hide"))musStart()};
 </script>
