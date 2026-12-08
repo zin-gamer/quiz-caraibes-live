@@ -269,6 +269,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label for="tlon">Péage entre les paliers</label>
 <select id="tlon"><option value="1" selected>Oui : 5 à 7 pièces (progressif)</option><option value="0">Non : passage libre</option></select>
 <label class="chk"><input type="checkbox" id="voice" checked> Voix du commentateur</label>
+<label for="vsel">Choix de la voix</label><div class="row"><select id="vsel"></select><button id="vtest" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 <label class="chk"><input type="checkbox" id="snd" checked> Sons et bruitages</label>
 <label class="chk"><input type="checkbox" id="mus" checked> Musique d’ambiance</label>
 </div>
@@ -442,9 +443,9 @@ function anim(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.
 function beep(f,d,ty,t0,v){if(!$("snd").checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(t0||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||0.15,s);g.gain.exponentialRampToValueAtTime(0.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
 
 /* ===== musique d'ambiance (synthétisée, sans fichier) + suspense ===== */
-var MU={on:false,t:null,step:0,next:0,g:null,mode:"amb",int:0},NB=null;
+var MU={on:false,t:null,step:0,next:0,g:null,mode:"amb",int:0,base:1.1},NB=null;
 function mf(n){return 440*Math.pow(2,(n-69)/12)}
-function musInit(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();if(!MU.g){MU.g=AC.createGain();MU.g.gain.value=.5;MU.g.connect(AC.destination)}
+function musInit(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();if(!MU.g){MU.g=AC.createGain();MU.g.gain.value=MU.base;MU.g.connect(AC.destination)}
   if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}}
 function mTone(f,t,d,ty,v,dest){var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest||MU.g);o.start(t);o.stop(t+d+.05)}
 function mNoise(t,d,v,hp,dest,lp){var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=NB;f.type=lp?"lowpass":"highpass";f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(dest||MU.g);s.start(t);s.stop(t+d+.05)}
@@ -458,19 +459,33 @@ function susStep(t,n){
   if(k===0)mTone(mf(57+(n%16===0?0:1)),t,1.6,"sawtooth",.018+.03*I);
   if(I>.75&&k%2===1)mTone(mf(69+Math.floor((I-.75)*28)),t,.12,"triangle",.04);
 }
+function mKa(t,v,f0){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(f0||170,t);o.frequency.exponentialRampToValueAtTime(88,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MU.g);o.start(t);o.stop(t+.25)}
+var GW=[{b:45,v:[60,64,67,71]},{b:50,v:[62,65,69,72]},{b:43,v:[59,62,65,67]},{b:48,v:[60,64,67,71]}],
+ MK=[[3,5,7],[1,3,6,7],[2,3,5],[3,6,7]],
+ LD=[[[0,76,.5],[2,74,.25],[3,72,.25],[5,69,.5],[7,72,.2]],null,[[0,79,.5],[3,76,.3],[5,74,.3],[6,72,.3]],[[1,72,.25],[3,69,.5],[6,67,.25],[7,69,.25]]];
 function mStep(t,n){
   if(MU.mode==="sus"){susStep(t,n);return}
-  var bar=Math.floor(n/8)%8,st8=n%8,ch=CH[[0,1,2,3,0,1,3,2][bar]],pat=PAT[bar%4];
-  if(st8===0||st8===3||st8===6){mTone(mf(ch[0]),t,.34,"triangle",.2);if(st8!==3)mTone(mf(ch[0]-12),t,.3,"sine",.16)}
-  var k=pat[st8];if(k>=0){var m=k===3?ch[1]+12:ch[1+k]+12,f=mf(m);mTone(f,t,.42,"sine",.1);mTone(f*2.01,t,.16,"sine",.035)}
-  mNoise(t,.045,st8%2?.05:.025,6500);
-  if(st8===4)mNoise(t,.09,.07,1800);
+  var bar=Math.floor(n/8)%4,k=n%8,c=GW[bar];
+  /* ka (gwoka) : boula grave régulier + makè qui claque */
+  if(k%2===0)mKa(t,k===0||k===4?.26:.15,k===0?190:160);
+  if(MK[bar].indexOf(k)>=0){mNoise(t,.07,.07,1700);mTone(430,t,.07,"triangle",.07)}
+  /* ti-bwa (bambou) */
+  if(k%2===1){mTone(2100,t,.03,"square",.022);mNoise(t,.025,.03,5000)}
+  /* basse zouk syncopée */
+  if(k===0){mTone(mf(c.b),t,.5,"triangle",.24);mTone(mf(c.b-12),t,.45,"sine",.2)}
+  if(k===3){mTone(mf(c.b),t,.26,"triangle",.2)}
+  if(k===5){mTone(mf(c.b+12),t,.2,"triangle",.14)}
+  if(k===6){mTone(mf(c.b),t,.3,"triangle",.2)}
+  /* piano électrique (accords poussés) */
+  if(k===0||k===3||k===6){c.v.forEach(function(m,i){var f=mf(m);mTone(f,t+i*.012,.5,"sine",.04);mTone(f*2,t+i*.012,.18,"triangle",.014)})}
+  /* flûte / voix : appel-réponse */
+  var L=LD[bar];if(L)L.forEach(function(x){if(x[0]===k){var f=mf(x[1]);mTone(f,t,x[2]*1.15,"triangle",.06);mTone(f*2,t,x[2],"sine",.02);mTone(f*1.004,t+.01,x[2],"sine",.03)}});
 }
-function musTick(){if(!MU.on||!AC)return;while(MU.next<AC.currentTime+.3){mStep(MU.next,MU.step);MU.next+=.3;MU.step++}}
-function musMode(m){MU.mode=m;MU.int=0;if(m==="sus")MU.step=0}
+function musTick(){if(!MU.on||!AC)return;while(MU.next<AC.currentTime+.3){mStep(MU.next,MU.step);MU.next+=(MU.mode==="sus"?.3:.3125);MU.step++}}
+function musMode(m){MU.mode=m;MU.int=0;MU.base=m==="sus"?.5:1.1;if(m==="sus")MU.step=0;try{if(MU.g)MU.g.gain.setTargetAtTime(MU.base*($("comwrap").classList.contains("speaking")?.3:1),AC.currentTime,.1)}catch(e){}}
 function musStart(){if(MU.on||!$("mus").checked)return;try{musInit();MU.on=true;MU.mode="amb";MU.next=AC.currentTime+.15;MU.step=0;MU.t=setInterval(musTick,90)}catch(e){MU.on=false}}
 function musStop(){if(!MU.on)return;MU.on=false;clearInterval(MU.t);try{var g=MU.g;MU.g=null;g.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(function(){try{g.disconnect()}catch(e){}},1500)}catch(e){}}
-function musDuck(b){try{if(MU.g)MU.g.gain.setTargetAtTime(b?.15:.5,AC.currentTime,.15)}catch(e){}}
+function musDuck(b){try{if(MU.g)MU.g.gain.setTargetAtTime(b?MU.base*.3:MU.base,AC.currentTime,.15)}catch(e){}}
 function sSuspense(dur){
   if(!$("snd").checked)return;try{musInit();var t0=AC.currentTime+.05,t=0,i=0;
     while(t<dur){var v=.03+.16*(t/dur);mNoise(t0+t,.07,v,700,AC.destination,true);t+=Math.max(.04,.2-.16*(t/dur));i++}
@@ -482,11 +497,43 @@ function sLose(){beep(220,0.35,"sawtooth",0);beep(165,0.5,"sawtooth",0.2)}
 function sTick(){beep(880,0.08,"square",0,0.08)}
 function sGold(){[659,880,1175,1568].forEach(function(f,i){beep(f,0.2,"sine",i*0.07)})}
 function sBlock(){beep(300,0.12,"square",0,0.1);beep(450,0.2,"square",0.1,0.1)}
-var sayId=0;
+var sayId=0,VSEL="",VLIST=[];
+function vScore(v){var n=v.name||"",sc=0;
+  if(/premium|enhanced|améliorée|neural|natural|online|siri/i.test(n))sc+=14;
+  if(/google/i.test(n))sc+=7;
+  if(/^fr[-_]FR/i.test(v.lang))sc+=4;else if(/^fr[-_](CA|BE|CH)/i.test(v.lang))sc+=1;
+  if(/thomas|daniel|paul|henri|nicolas|claude|jacques|antoine|mathieu|remy/i.test(n))sc+=6;
+  if(/amélie|amelie|audrey|aurélie|marie|virginie|denise|eloise/i.test(n))sc+=2;
+  if(v.localService===false)sc-=1;
+  return sc}
+function loadVoices(){
+  if(!window.speechSynthesis)return;
+  VLIST=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)}).sort(function(a,b){return vScore(b)-vScore(a)});
+  var sel=$("vsel");if(!sel)return;var cur=VSEL;sel.innerHTML="";
+  var o=document.createElement("option");o.value="";o.textContent=VLIST.length?"Automatique : "+VLIST[0].name:"Voix par défaut";sel.appendChild(o);
+  VLIST.forEach(function(v){var p=document.createElement("option");p.value=v.name;p.textContent=v.name+" ("+v.lang+")";sel.appendChild(p)});
+  sel.value=cur;if(sel.value!==cur)sel.value=""}
+function curVoice(){if(!VLIST.length)return null;if(VSEL){for(var i=0;i<VLIST.length;i++)if(VLIST[i].name===VSEL)return VLIST[i]}return VLIST[0]}
+function clean(t){return t.replace(/@/g,"").replace(/\bx\s?(\d)\b/gi,"fois $1").replace(/\bpts\b/gi,"points").replace(/\+\s?(\d)/g,"plus $1").replace(/\s·\s/g,", ").replace(/Basse-Terre/g,"Basse Terre")}
+function speakChunks(t,fin,id){
+  var parts=[];clean(t).split(/\s*\.\.\.\s*/).forEach(function(seg){(seg.match(/[^.!?…]+[.!?…]*/g)||[]).forEach(function(p){p=p.trim();if(/[A-Za-zÀ-ÿ0-9]/.test(p))parts.push(p)})});
+  if(!parts.length){fin();return}
+  var V=curVoice();speechSynthesis.cancel();
+  (function nxt(i){
+    if(i>=parts.length){fin();return}
+    var p=parts[i],u=new SpeechSynthesisUtterance(p),end=p.slice(-1),pause=90;
+    if(V){u.voice=V;u.lang=V.lang}else u.lang="fr-FR";
+    u.rate=1.03;u.pitch=1;u.volume=1;
+    if(end==="!"){u.rate=1.09;u.pitch=1.1;pause=120}
+    else if(end==="?"){u.rate=1.0;u.pitch=1.07;pause=160}
+    else if(end==="…"){u.rate=.9;u.pitch=.9;pause=380}
+    else if(/^(Les jeux|Temps écoulé|Plus personne)/.test(p)){u.rate=.95;u.pitch=.92}
+    var nx=function(){if(id!==sayId){fin();return}setTimeout(function(){nxt(i+1)},pause)};
+    u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)})(0)}
 function say(t,cb){$("com").textContent=t.replace(/ \.\.\. /g," · ");anim($("com"),"pop");
   var id=++sayId,cw=$("comwrap"),done=false;cw.classList.add("speaking");musDuck(true);
   function fin(){if(done)return;done=true;if(id===sayId){cw.classList.remove("speaking");musDuck(false)}if(cb)cb()}
-  if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/@/g,""));u.lang="fr-FR";u.rate=1.05;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(4000,t.length*95))}catch(e){fin()}}
+  if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();speakChunks(t,fin,id);setTimeout(fin,Math.max(4500,t.length*115+900))}catch(e){fin()}}
   else{setTimeout(fin,Math.max(900,t.length*55))}}
 function toast(t){var box=$("toasts");while(box.children.length>=2)box.removeChild(box.firstChild);var d=document.createElement("div");d.className="toast";d.textContent=t;box.appendChild(d);setTimeout(function(){d.remove()},3500)}
 function confetti(){var f=$("fx"),em=["🎉","🌴","🥁","⭐","🎊","🍍"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"%";s.style.animationDuration=(1.6+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*0.4)+"s";f.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),3800)}}
@@ -729,6 +776,10 @@ $("lbtn").onclick=function(){triggerGold(300)};
 $("simb").onclick=function(){if(!st.list||!st.open)return;var n=["Tim_Sawyer","Adaline","DrLi","Mimine_92","Valou","anick","Karine","aidyl","Marley","Soleil97","Kreyol971","Ti_Jo","Nadia","Fanm_Doubout"];n.forEach(function(x,i){setTimeout(function(){castVote("@"+x,Math.random()<0.45?st.list[st.i].a:Math.floor(Math.random()*4))},i*250)})};
 $("tadd").onclick=function(){if(st.mode==="toll")contribute($("twho").value.trim()||"@testeur",parseInt($("ta").value,10))};
 $("tskip").onclick=function(){unlock(null)};
+try{VSEL=localStorage.getItem("qc_voice")||""}catch(e){}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$("vsel").onchange=function(){VSEL=this.value;try{localStorage.setItem("qc_voice",VSEL)}catch(e){}};
+$("vtest").onclick=function(){var was=$("voice").checked;$("voice").checked=true;say("Bienvenue au Quiz Caraïbes ! ... Je suis votre commentateur. ... Alors, quelle est la capitale de la Guadeloupe ? ... Et la bonne réponse est… Basse-Terre !");$("voice").checked=was};
 $("again").onclick=function(){musStop();show("setup")};
 $("mus").onchange=function(){if(!$("mus").checked)musStop();else if(!$("game").classList.contains("hide")||!$("splash").classList.contains("hide"))musStart()};
 </script>
