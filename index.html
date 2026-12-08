@@ -325,7 +325,10 @@ function sLose(){beep(220,0.35,"sawtooth",0);beep(165,0.5,"sawtooth",0.2)}
 function sTick(){beep(880,0.08,"square",0,0.08)}
 function sGold(){[659,880,1175,1568].forEach(function(f,i){beep(f,0.2,"sine",i*0.07)})}
 function sBlock(){beep(300,0.12,"square",0,0.1);beep(450,0.2,"square",0.1,0.1)}
-function say(t){$("com").textContent=t;anim($("com"),"pop");anim($("comwrap"),"talk");if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/@/g,""));u.lang="fr-FR";u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}}
+function say(t,cb){$("com").textContent=t;anim($("com"),"pop");anim($("comwrap"),"talk");
+  var done=false;function fin(){if(done)return;done=true;if(cb)cb()}
+  if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/@/g,""));u.lang="fr-FR";u.rate=1.05;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(4000,t.length*95))}catch(e){fin()}}
+  else if(cb){setTimeout(fin,600)}}
 function toast(t){var box=$("toasts");while(box.children.length>=2)box.removeChild(box.firstChild);var d=document.createElement("div");d.className="toast";d.textContent=t;box.appendChild(d);setTimeout(function(){d.remove()},3500)}
 function confetti(){var f=$("fx"),em=["🎉","🌴","🥁","⭐","🎊","🍍"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"%";s.style.animationDuration=(1.6+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*0.4)+"s";f.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),3800)}}
 function flashLose(){var m=$("main"),r=$("red");m.classList.remove("shake");r.classList.remove("on");void m.offsetWidth;m.classList.add("shake");r.classList.add("on")}
@@ -436,9 +439,17 @@ function ask(){
   var h="";q.o.forEach(function(t,k){h+='<div class="opt" id="o'+k+'"><em>'+"ABCD".charAt(k)+'</em><span></span></div>'});
   $("opts").innerHTML=h;q.o.forEach(function(t,k){$("o"+k).lastChild.textContent=t});
   $("who").value="";st.got=[];st.gotPts=[];st.ans={};st.rev=false;showGot();renderTop();
-  if(st.gold){sGold();say("Question en or ! Les points sont doublés !")}
-  st.left=st.tm;st.lt=99;tick();clearInterval(st.t);
-  st.t=setInterval(function(){st.left-=0.1;tick();var c=Math.ceil(st.left);if(st.left<=3&&st.left>0&&c!==st.lt){st.lt=c;sTick()}if(st.left<=0){reveal()}},100);
+  st.left=st.tm;st.lt=99;st.half=false;tick();clearInterval(st.t);st.qid=(st.qid||0)+1;var qid=st.qid;
+  if(st.gold)sGold();
+  var letters="ABCD",txt=(st.gold?"Question en or ! ":"")+(st.i===0?pick(["C’est parti !","Première question !"])+" ":st.i===st.list.length-1?"Dernière question du palier ! ":pick(["Question suivante.","Attention.","Voici la question.","À vos claviers !"])+" ")+q.q+" ... "+q.o.map(function(t,k){return letters.charAt(k)+", "+t}).join(" ... ")+" ?";
+  function go(){
+    if(qid!==st.qid||st.rev)return;
+    st.left=st.tm;tick();
+    st.t=setInterval(function(){st.left-=0.1;tick();var c=Math.ceil(st.left);
+      if(!st.half&&st.left<=st.tm/2){st.half=true;if(!st.got.length)say(pick(["Alors, le chat ? Personne ne répond !","Il reste la moitié du temps, lancez-vous !","Allez, tapez vos réponses !"]))}
+      if(st.left<=3&&st.left>0&&c!==st.lt){st.lt=c;sTick()}if(st.left<=0){reveal()}},100);
+  }
+  say(txt,go);
 }
 function tick(){$("bar").style.width=Math.max(0,st.left/st.tm*100)+"%";$("bar").style.background=st.left<=3?"var(--r)":"var(--y)";$("bar").classList.toggle("hot",st.left<=3&&st.left>0)}
 function showGot(){$("got").textContent=st.got.length?st.got.map(function(p,i){return (i+1)+". "+p+" +"+st.gotPts[i]}).join("   "):"Pseudo puis Entrée à chaque bonne réponse (3, 2, 1 points)"}
@@ -464,7 +475,8 @@ function reveal(){
   var q=st.list[st.i];q.o.forEach(function(t,k){$("o"+k).classList.add(k===q.a?"ok":"ko")});
   Object.keys(st.streak).forEach(function(u){if(st.got.indexOf(u)<0)st.streak[u]=0});
   if(!st.got.length){sLose();flashLose();say(pick(["Aïe, personne n’a trouvé !","Silence dans le chat !","Raté pour tout le monde !"])+" La bonne réponse : "+q.o[q.a]+".")}
-  clearTimeout(st.n);st.n=setTimeout(next,4500);
+  else{var r0=rank()[0];say("La bonne réponse était : "+q.o[q.a]+" ! "+(st.got.length===1?"Bien joué "+st.got[0]+" ! ":"")+((st.i+1)%3===0&&r0?r0[0]+" est en tête avec "+r0[1]+" points. ":""))}
+  clearTimeout(st.n);st.n=setTimeout(next,st.got.length?5500:5000);
 }
 function next(){clearTimeout(st.n);clearInterval(st.t);st.i++;if(st.i>=st.list.length){endPalier()}else{ask()}}
 function endPalier(){
