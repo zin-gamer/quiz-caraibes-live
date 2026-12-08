@@ -271,6 +271,8 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label class="chk"><input type="checkbox" id="voice" checked> Voix du commentateur</label>
 <label for="vsel">Choix de la voix</label><div class="row"><select id="vsel"></select><button id="vtest" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 <label class="chk"><input type="checkbox" id="snd" checked> Sons et bruitages</label>
+<label for="vcase">Réponses acceptées dans le chat</label>
+<select id="vcase"><option value="any">A, B, C, D (majuscules ou minuscules)</option><option value="up" selected>A, B, C, D en majuscules seulement</option></select>
 <label class="chk"><input type="checkbox" id="mus" checked> Musique d’ambiance</label>
 </div>
 <div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
@@ -310,6 +312,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <div class="regie"><div class="row" id="manrow"><input type="text" id="who" list="names" placeholder="@pseudo bonne réponse" maxlength="30" autocomplete="off"><button id="add" style="width:70px">+</button></div>
 <datalist id="names"></datalist>
 <div class="note" id="got"></div>
+<div class="note" id="chatlog" style="text-align:left;font-size:12px;line-height:1.35;max-height:130px;overflow:auto"></div>
 <div class="row"><button id="reveal" class="b">Révéler</button><button id="next" class="g">Suivante</button></div>
 <details><summary>Cadeau reçu à la main ou test</summary>
 <div class="row" style="margin-top:8px"><input type="text" id="gwho" placeholder="@donateur" maxlength="30" autocomplete="off"></div>
@@ -546,7 +549,7 @@ function renderTop(){lines($("top"),5);var tp=$("top");if(tp.firstChild&&tp.firs
 function add(p,n){st.sc[p]=Math.max(0,(st.sc[p]||0)+n)}
 /* connexion TikTok */
 function connectTT(){
-  var u=$("tt").value.trim().replace(/^@/,"");if(!u)return;
+  var u=$("tt").value.trim().replace(/^@/,"");if(!u)return;HOST=u.toLowerCase();
   $("cs").textContent="Connexion en cours…";
   try{if(ws)ws.close()}catch(x){}
   try{
@@ -561,9 +564,17 @@ function connectTT(){
     ws.onerror=function(){auto=false;$("cs").textContent="Serveur introuvable : mode manuel."};
   }catch(x){$("cs").textContent="Serveur introuvable : mode manuel."}
 }
+var HOST="";
+function clog(u,t,r){var b=$("chatlog");if(!b)return;var d=document.createElement("div");d.textContent=u+" : « "+String(t).slice(0,40)+" » → "+r;b.insertBefore(d,b.firstChild);while(b.children.length>12)b.removeChild(b.lastChild)}
 function onChat(u,t,pic){
   if(!auto)return;
-  var m=/^\s*([ABCD])\s*[.!)]?\s*$/i.exec(String(t||""));if(!m)return;
+  var raw=String(t||""),up=$("vcase").value==="up";
+  var m=/^\s*([ABCD])\s*[.!)]?\s*$/i.exec(raw);
+  if(!m){if(/^\s*[A-Da-d]\b/.test(raw))clog(u,raw,"ignoré");return}
+  if(HOST&&u.toLowerCase()==="@"+HOST){clog(u,raw,"ignoré (c’est toi)");return}
+  if(up&&m[1]!==m[1].toUpperCase()){clog(u,raw,"ignoré (minuscule)");return}
+  if(!st.open||st.ans[u]){clog(u,raw,st.ans[u]?"déjà voté":"trop tôt ou trop tard");return}
+  clog(u,raw,"vote "+m[1].toUpperCase());
   castVote(u,"ABCD".indexOf(m[1].toUpperCase()),pic);
 }
 function castVote(u,k,pic){
@@ -662,7 +673,7 @@ function ask(){
 }
 function endTimer(){
   if(st.rev||st.susp)return;st.susp=true;st.open=false;clearInterval(st.t);st.left=0;tick();
-  musMode("amb");sSuspense(2.6);var n=0;function ready(){if(++n===2)reveal()}
+  musMode("amb");sSuspense(2.6);var n=0,qq=st.qid;function ready(){if(++n===2&&qq===st.qid)reveal()}
   say(pick(["Les jeux sont faits ! Et la bonne réponse est…","Temps écoulé ! Suspense… la bonne réponse est…","Plus personne ne bouge ! Alors, la bonne réponse…"]),ready);setTimeout(ready,2800)}
 function tick(){var f=Math.max(0,st.left/st.tm),hot=st.left<=3&&st.left>0;$("bar").style.width=f*100+"%";
   $("rg").style.strokeDashoffset=(119.38*(1-f)).toFixed(2);$("rn").textContent=st.rev?"":st.susp?"?":Math.ceil(Math.max(0,st.left));$("ring").classList.toggle("hot",hot||(st.susp&&!st.rev))}
@@ -700,10 +711,11 @@ function reveal(){
   Object.keys(st.streak).forEach(function(u){if(st.got.indexOf(u)<0)st.streak[u]=0});
   var ans="La bonne réponse était "+"ABCD".charAt(q.a)+", "+q.o[q.a]+". ";
   sHit();
-  if(!st.got.length){sLose();flashLose();say(pick(["Aïe, personne n’a trouvé !","Silence dans le chat !","Raté pour tout le monde !"])+" "+ans)}
+  var tot=(st.cnt||[0,0,0,0]).reduce(function(a,b){return a+b},0),vs=tot+" spectateur"+(tot>1?"s ont":" a")+" répondu. ";
+  if(!st.got.length){sLose();flashLose();say((tot?vs+"Mais personne n’a trouvé ! ":pick(["Personne n’a répondu à cette question ! ","Aucune réponse dans le chat ! "]))+ans)}
   else{
     var r=applyResults();showGot();renderTop();sWin();confetti();
-    var now=rank()[0],txt=ans+"Bravo à ";
+    var now=rank()[0],txt=vs+ans+"Bravo à ";
     txt+=st.got.length===1?r.list[0]+" !":r.list.slice(0,-1).join(", ")+" et "+r.list[r.list.length-1]+" !";
     if(r.bonuses.length){txt+=" Série de trois pour "+r.bonuses.join(" et ")+", point bonus !";toast("🔥 "+r.bonuses.join(", ")+" : série de 3, +1 point")}
     if(now&&r.before&&now[0]!==r.before[0]){flashLose();txt+=" "+now[0]+" prend la tête du classement !"}

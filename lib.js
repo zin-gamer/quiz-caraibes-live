@@ -37,3 +37,11 @@ export function parseLikes(d) {
   const t = Number(d && (d.totalLikeCount ?? d.total));
   return Number.isFinite(t) && t > 0 ? t : null;
 }
+
+// Commentaire déjà ancien (renvoyé par TikTok à la connexion) : on l'ignore
+export function isStale(d) {
+  let t = Number(d && (d.createTime ?? d.timestamp));
+  if (!Number.isFinite(t) || t <= 0) return false;
+  if (t < 1e12) t *= 1000;
+  return Date.now() - t > 20000;
+}

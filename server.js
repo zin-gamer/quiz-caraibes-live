@@ -3,7 +3,7 @@ import { createServer } from "http";
 import path from "path";
 import { WebSocketServer } from "ws";
 import * as TL from "tiktok-live-connector";
-import { parseChat, parseGift, parseLikes } from "./lib.js";
+import { parseChat, parseGift, parseLikes, isStale } from "./lib.js";
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -17,7 +17,7 @@ if (process.env.EULER_KEY && TL.SignConfig) TL.SignConfig.apiKey = process.env.E
 function send(ws, o) { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function all(o) { wss.clients.forEach((c) => send(c, o)); }
 
-let conn = null, current = null;
+let conn = null, current = null, quietUntil = Infinity;
 
 async function connect(username) {
   if (conn && current === username) {
@@ -27,13 +27,15 @@ async function connect(username) {
   try { conn && conn.disconnect(); } catch {}
   current = username;
   const Conn = TL.TikTokLiveConnection || TL.WebcastPushConnection;
+  quietUntil = Infinity; // on ignore les anciens commentaires que TikTok renvoie à la connexion
   conn = new Conn(username);
   const E = TL.WebcastEvent || {};
-  conn.on(E.CHAT || "chat", (d) => { const m = parseChat(d); if (m) all({ type: "chat", ...m }); });
+  conn.on(E.CHAT || "chat", (d) => { if (Date.now() < quietUntil || isStale(d)) return; const m = parseChat(d); if (m) all({ type: "chat", ...m }); });
   conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
   conn.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });
   try {
     await conn.connect();
+    quietUntil = Date.now() + 4000;
     all({ type: "status", ok: true, text: "Connecté au live de @" + username });
   } catch (e) {
     current = null;
