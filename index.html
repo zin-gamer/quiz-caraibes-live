@@ -326,7 +326,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <section id="end" class="hide">
 <h1>Fin de la partie</h1>
 <div class="big" id="win" style="font-size:40px;min-height:0;margin:10px 0 14px"></div>
-<div class="card" id="board"></div>
+<div class="card" id="board" style="max-height:55vh;overflow-y:auto"></div>
 <button id="again">Rejouer</button>
 </section>
 </main>
@@ -784,7 +784,7 @@ function unlock(user,auto){
 function finish(){musStop();
   var r=rank();$("win").textContent=r.length?"🏆 "+r[0][0]+" gagne !":"Personne n’a marqué";anim($("win"),"pop");$("win").classList.add("trophy");
   var b=$("board");b.innerHTML="";
-  r.slice(0,10).forEach(function(x,i){var d=document.createElement("div");d.className="line";d.textContent=(i+1)+". "+x[0]+" — "+x[1]+" pt";b.appendChild(d)});
+  r.forEach(function(x,i){var d=document.createElement("div");d.className="line";d.textContent=(i<3?["🥇","🥈","🥉"][i]+" ":(i+1)+". ")+x[0]+" — "+x[1]+" pt";b.appendChild(d)});if(!r.length)b.textContent="Aucun joueur";
   show("end");sWin();confetti();
   say(r.length?"La partie est terminée ! "+r[0][0]+" remporte le Quiz Caraïbes avec "+r[0][1]+" points ! Félicitations !":"La partie est terminée, mais personne n’a marqué !");
 }
