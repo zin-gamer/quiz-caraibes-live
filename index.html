@@ -248,7 +248,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <p class="sub">10 paliers de 10 questions</p>
 <div class="card">
 <div class="pals" id="pals"></div>
-<div class="row" style="margin-top:12px"><div style="flex:1"><label for="pf">Du palier</label><select id="pf"></select></div><div style="flex:1"><label for="pt">Au palier</label><select id="pt"></select></div></div>
+<div class="row" style="margin-top:12px"><div style="flex:1"><label for="pf">Du palier</label><select id="pf" autocomplete="off"></select></div><div style="flex:1"><label for="pt">Au palier</label><select id="pt" autocomplete="off"></select></div></div>
 <div class="note" style="margin:6px 0 0">Palier 1 facile, palier 10 légende. Points x1 (paliers 1 à 3), x2 (4 à 6), x3 (7 à 9), x4 (palier 10). La dernière question de chaque palier est en or : points doublés.</div>
 </div>
 <div class="card">
@@ -267,7 +267,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label for="tm">Temps par question</label>
 <select id="tm"><option value="8">8 secondes</option><option value="12">12 secondes</option><option value="15" selected>15 secondes</option><option value="20">20 secondes</option></select>
 <label for="tlon">Péage entre les paliers</label>
-<select id="tlon"><option value="1" selected>Oui : 5 à 7 pièces (progressif)</option><option value="0">Non : passage libre</option></select>
+<select id="tlon"><option value="2" selected>Oui : 5 à 7 pièces, sinon on continue après 60 s</option><option value="1">Oui : 5 à 7 pièces, on attend les cadeaux</option><option value="0">Non : passage libre, tout s’enchaîne</option></select>
 <label class="chk"><input type="checkbox" id="voice" checked> Voix du commentateur</label>
 <label for="vsel">Choix de la voix</label><div class="row"><select id="vsel"></select><button id="vtest" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 <label class="chk"><input type="checkbox" id="snd" checked> Sons et bruitages</label>
@@ -663,7 +663,8 @@ function startPalier(){
   $("spS").textContent=st.list.length+" questions"+(x>1?" · points x"+x:"")+" · la dernière est en or";
   $("cd").textContent="";$("spB").classList.add("hide");$("spGo").textContent="Lancer le palier";$("spGo").classList.remove("hide");
   show("splash");renderTop();
-  say(p===st.from?"Bienvenue dans le Quiz Caraïbes ! Palier "+p+", "+PN[p-1]+". Tapez vos réponses dans le chat !":p===10?"Dernier palier, la légende ! Les points sont multipliés par quatre !":"Palier "+p+", "+PN[p-1]+" !"+(x>mult(p-1)?" Les points sont multipliés par "+x+" !":""));
+  var pi=st.pi=(st.pi||0)+1;
+  say(p===st.from?"Bienvenue dans le Quiz Caraïbes ! Palier "+p+", "+PN[p-1]+". Tapez vos réponses dans le chat !":p===10?"Dernier palier, la légende ! Les points sont multipliés par quatre !":"Palier "+p+", "+PN[p-1]+" !"+(x>mult(p-1)?" Les points sont multipliés par "+x+" !":""),function(){setTimeout(function(){if(st.mode==="intro"&&st.pi===pi&&!$("splash").classList.contains("hide"))$("spGo").click()},1500)});
 }
 function countdown(cb){var n=3;$("spGo").classList.add("hide");$("cd").textContent=n;anim($("cd"),"zoom");sTick();
   var t=setInterval(function(){n--;if(n<=0){clearInterval(t);$("cd").textContent="";cb()}else{$("cd").textContent=n;anim($("cd"),"zoom");sTick()}},1300)}
@@ -747,13 +748,14 @@ function endPalier(){
   $("spT").textContent="Palier "+st.p+" terminé";$("spS").textContent="Classement provisoire";$("cd").textContent="";
   lines($("spB"),5);$("spB").classList.remove("hide");
   var lead=r.length?r[0][0]+" mène avec "+r[0][1]+" points. ":"Personne n’a encore marqué. ";
-  if($("tlon").value==="1"){
+  if($("tlon").value!=="0"){
     var need=tollCost(st.p);st.mode="toll";st.toll={need:need,have:0,donors:{}};
     $("spGo").classList.add("hide");$("toll").classList.remove("hide");renderToll();show("splash");
     say("Fin du palier "+st.p+" ! "+lead+"Pour débloquer le palier "+(st.p+1)+", il faut "+need+" pièces. Envoyez vos cadeaux !");
+    if($("tlon").value==="2"){var left=window.TOLLWAIT||60,pp=st.p;clearInterval(st.tollI);st.tollI=setInterval(function(){left--;if(st.mode!=="toll"||st.p!==pp){clearInterval(st.tollI);return}$("spS").textContent="Classement provisoire · suite automatique dans "+left+" s";if(left<=0){clearInterval(st.tollI);unlock(null,true)}},1000)}
   }else{
     st.mode="recap";$("spGo").textContent="Palier suivant";$("spGo").classList.remove("hide");show("splash");
-    say("Fin du palier "+st.p+" ! "+lead);
+    var pq=st.p;say("Fin du palier "+st.p+" ! "+lead+"On enchaîne avec le palier "+(st.p+1)+" !",function(){setTimeout(function(){if(st.mode==="recap"&&st.p===pq)$("spGo").click()},2500)});
   }
 }
 function renderToll(){
@@ -771,10 +773,11 @@ function contribute(user,coins){
   if(t.have>=t.need){unlock(user)}
   else{beep(660,0.15,"triangle");toast("🎁 "+user+" ajoute "+coins+" pièce"+(coins>1?"s":"")+" ("+t.have+"/"+t.need+")");say("Merci "+user+" ! Plus que "+(t.need-t.have)+" pièce"+(t.need-t.have>1?"s":"")+" pour débloquer le palier !")}
 }
-function unlock(user){
+function unlock(user,auto){
   if(st.mode!=="toll")return;st.mode="unlocked";
   sWin();confetti();
   if(user){toast("🔓 "+user+" débloque le palier "+(st.p+1)+" !");say("Palier débloqué grâce à "+user+" ! Merci à tous pour vos cadeaux !")}
+  else if(auto){toast("⏩ On continue : palier "+(st.p+1));say("Le temps est écoulé, on continue ! Le palier "+(st.p+1)+" est offert à tout le monde !")}
   else{toast("🔓 Palier "+(st.p+1)+" offert");say("Le palier "+(st.p+1)+" est offert par l’animateur !")}
   setTimeout(function(){st.p++;startPalier()},2800);
 }
@@ -794,6 +797,7 @@ function finish(){musStop();
   }
   pf.value="1";pt.value="10";
 })();
+window.addEventListener("pageshow",function(){if(!st||!st.list||!st.list.length||$("setup").classList.contains("hide")===false){$("pf").value="1";$("pt").value="10"}});
 $("ttb").onclick=connectTT;
 $("go").classList.add("go-pulse");
 $("go").onclick=function(){startGame();$("manrow").classList.toggle("hide",auto)};
