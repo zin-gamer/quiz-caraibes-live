@@ -3,7 +3,7 @@ import { createServer } from "http";
 import path from "path";
 import { WebSocketServer } from "ws";
 import * as TL from "tiktok-live-connector";
-import { parseChat, parseGift, parseLikes, isStale } from "./lib.js";
+import { parseChat, parseGift, parseLikes, isStale, userId } from "./lib.js";
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -32,6 +32,7 @@ async function connect(username) {
   const E = TL.WebcastEvent || {};
   conn.on(E.CHAT || "chat", (d) => { if (Date.now() < quietUntil || isStale(d)) return; const m = parseChat(d); if (m) all({ type: "chat", ...m }); });
   conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
+  conn.on(E.MEMBER || "member", (d) => { if (Date.now() < quietUntil) return; const id = userId(d); if (id) all({ type: "join", user: "@" + id }); });
   conn.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });
   try {
     await conn.connect();

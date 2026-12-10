@@ -576,7 +576,8 @@ function connectTT(){
       if(m.type==="status"){auto=m.ok===true;$("cs").textContent=m.text}
       else if(m.type==="chat"){onChat(m.user,m.text,m.pic)}
       else if(m.type==="gift"){onGift(m.user,m.coins)}
-      else if(m.type==="likes"){onLikes(m.total)}};
+      else if(m.type==="likes"){onLikes(m.total)}
+      else if(m.type==="join"){onJoin(m.user)}};
     ws.onclose=function(){if(auto){auto=false;$("cs").textContent="Connexion perdue : mode manuel."}};
     ws.onerror=function(){auto=false;$("cs").textContent="Serveur introuvable : mode manuel."};
   }catch(x){$("cs").textContent="Serveur introuvable : mode manuel."}
@@ -596,15 +597,15 @@ function onChat(u,t,pic){
 }
 function castVote(u,k,pic){
   if(!st.list||st.rev||!st.open||$("game").classList.contains("hide")||st.ans[u])return;
-  st.ans[u]=true;vote(u,k,pic);
+  st.ans[u]=true;(st.players=st.players||{})[u]=1;vote(u,k,pic);
   if(k===st.list[st.i].a)givePts(u);
 }
 /* interactions : cadeaux et likes */
 function coinsText(){$("coins").textContent="💰 "+coinsTot+" pièce"+(coinsTot>1?"s":"")+" reçue"+(coinsTot>1?"s":"")}
-function onGift(user,coins){
+function onGift(user,coins){var THX=pick(["Merci "+user+" pour le cadeau ! ","Un grand merci "+user+" ! ",user+", merci pour ton cadeau ! "]);
   coins=Math.max(0,Math.floor(Number(coins)||0));if(!coins)return;
   user=String(user||"@inconnu");
-  coinsTot+=coins;coinsText();
+  coinsTot+=coins;coinsText();if(st.donors)st.donors[user]=(st.donors[user]||0)+coins;
   if(st.mode==="toll"){contribute(user,coins);return}
   if(!st.sc||$("game").classList.contains("hide"))return;
   var r=rank(),lead=r[0],target=null;
@@ -618,27 +619,43 @@ function onGift(user,coins){
   var res;
   if(coins>=100){
     res=hit(3);
-    if(res.s==="hit"){toast("💣 BOMBE de "+user+" : "+target+" perd "+res.l+" points !");say("Boum ! "+user+" lance une bombe ! "+target+" perd "+res.l+" points !")}
-    else if(res.s==="shield"){toast("🛡️ "+target+" encaisse la bombe !");say("Le bouclier de "+target+" encaisse la bombe de "+user+" !")}
-    else{toast("💣 "+user+" lance une bombe dans le vide");say("La bombe de "+user+" ne touche personne.")}
+    if(res.s==="hit"){toast("💣 BOMBE de "+user+" : "+target+" perd "+res.l+" points !");say(THX+"Boum ! "+user+" lance une bombe ! "+target+" perd "+res.l+" points !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" encaisse la bombe !");say(THX+"Le bouclier de "+target+" encaisse la bombe de "+user+" !")}
+    else{toast("💣 "+user+" lance une bombe dans le vide");say(THX+"La bombe de "+user+" ne touche personne.")}
   }else if(coins>=30){
     st.dbl[user]=true;renderTop();sGold();confetti();
-    toast("✨ "+user+" double son prochain gain !");say(user+" active le double points ! Son prochain gain sera doublé !");
+    toast("✨ "+user+" double son prochain gain !");say(THX+user+" active le double points ! Son prochain gain sera doublé !");
   }else if(coins>=10){
     res=hit(1);
-    if(res.s==="hit"){add(user,1);renderTop();toast("🦹 "+user+" vole 1 point à "+target+" !");say(user+" vole un point à "+target+" ! Quel culot !")}
-    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le vol de "+user);say(target+" bloque le vol de "+user+" avec son bouclier !")}
-    else{toast("🦹 "+user+" n’a personne à voler");say(user+" tente un vol, mais personne n’a de points à prendre.")}
+    if(res.s==="hit"){add(user,1);renderTop();toast("🦹 "+user+" vole 1 point à "+target+" !");say(THX+user+" vole un point à "+target+" ! Quel culot !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le vol de "+user);say(THX+target+" bloque le vol de "+user+" avec son bouclier !")}
+    else{toast("🦹 "+user+" n’a personne à voler");say(THX+user+" tente un vol, mais personne n’a de points à prendre.")}
   }else if(coins>=5){
     st.shield[user]=true;renderTop();sBlock();confetti();
-    toast("🛡️ "+user+" se protège d’une attaque !");say(user+" active un bouclier ! La prochaine attaque sera bloquée !");
+    toast("🛡️ "+user+" se protège d’une attaque !");say(THX+user+" active un bouclier ! La prochaine attaque sera bloquée !");
   }else{
     res=hit(1);
-    if(res.s==="hit"){toast("💥 "+user+" sabote "+target+" : moins 1 point !");say(user+" sabote "+target+" ! Moins 1 point !")}
-    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le sabotage de "+user);say(target+" bloque le sabotage de "+user+" grâce à son bouclier !")}
-    else{toast("💥 "+user+" n’a personne à saboter");say(user+" voulait saboter quelqu’un, mais personne n’a de points.")}
+    if(res.s==="hit"){toast("💥 "+user+" sabote "+target+" : moins 1 point !");say(THX+user+" sabote "+target+" ! Moins 1 point !")}
+    else if(res.s==="shield"){toast("🛡️ "+target+" bloque le sabotage de "+user);say(THX+target+" bloque le sabotage de "+user+" grâce à son bouclier !")}
+    else{toast("💥 "+user+" n’a personne à saboter");say(THX+user+" voulait saboter quelqu’un, mais personne n’a de points.")}
   }
 }
+var wel={seen:{},q:[],t:0};
+function onJoin(u){
+  if(!auto||!u||wel.seen[u]||(HOST&&u.toLowerCase()==="@"+HOST))return;
+  wel.seen[u]=1;wel.q.push(u);
+}
+function welcomeTick(){
+  if(!wel.q.length||!auto)return;
+  var busy=st&&st.open||!$("comwrap")||$("comwrap").classList.contains("speaking")||Date.now()-wel.t<9000;
+  if(busy)return;
+  var n=wel.q.splice(0,wel.q.length);wel.t=Date.now();
+  var nm=n.slice(0,3),rest=n.length-nm.length,tx;
+  tx=nm.length===1?nm[0]:nm.slice(0,-1).join(", ")+" et "+nm[nm.length-1];
+  if(rest>0)tx+=" et "+rest+" autre"+(rest>1?"s":"");
+  say(pick(["Bienvenue à ","Salut et bienvenue à ","Bienvenue dans le quiz, "])+tx+" ! Tapez A, B, C ou D dans le chat pour jouer !");
+}
+setInterval(welcomeTick,2000);
 function onLikes(total){
   var b=Math.floor((Number(total)||0)/300);
   if(likeB===null){likeB=b;return}
@@ -652,7 +669,7 @@ function triggerGold(n){
 /* déroulement */
 function startGame(){musStart();
   var a=parseInt($("pf").value,10),b=parseInt($("pt").value,10);if(a>b){var t=a;a=b;b=t}
-  st={sc:{},from:a,to:b,p:a,i:0,list:[],tm:parseInt($("tm").value,10),t:null,n:null,rev:false,got:[],gotPts:[],ans:{},shield:{},dbl:{},streak:{},goldNext:false,gold:false,mode:""};
+  st={sc:{},players:{},donors:{},from:a,to:b,p:a,i:0,list:[],tm:parseInt($("tm").value,10),t:null,n:null,rev:false,got:[],gotPts:[],ans:{},shield:{},dbl:{},streak:{},goldNext:false,gold:false,mode:""};
   coinsText();startPalier();
 }
 function startPalier(){
@@ -742,6 +759,11 @@ function reveal(){
   clearTimeout(st.n);st.n=setTimeout(next,st.got.length?7000:5000);
 }
 function next(){clearTimeout(st.n);clearInterval(st.t);st.i++;if(st.i>=st.list.length){endPalier()}else{ask()}}
+function thanksTxt(final){
+  var np=Object.keys(st.players||{}).length,dn=Object.keys(st.donors||{}),t="";
+  if(np)t+="Merci aux "+np+" joueur"+(np>1?"s":"")+" qui ont participé"+(final?" à cette partie":"")+" ! ";
+  if(dn.length){var d=dn.slice(0,3);t+="Merci aux donateurs, "+(d.length>1?d.slice(0,-1).join(", ")+" et "+d[d.length-1]:d[0])+(dn.length>3?" et tous les autres":"")+" ! "}
+  return t}
 function endPalier(){
   var r=rank();
   if(st.p>=st.to){finish();return}
@@ -751,11 +773,11 @@ function endPalier(){
   if($("tlon").value!=="0"){
     var need=tollCost(st.p);st.mode="toll";st.toll={need:need,have:0,donors:{}};
     $("spGo").classList.add("hide");$("toll").classList.remove("hide");renderToll();show("splash");
-    say("Fin du palier "+st.p+" ! "+lead+"Pour débloquer le palier "+(st.p+1)+", il faut "+need+" pièces. Envoyez vos cadeaux !");
+    say("Fin du palier "+st.p+" ! "+lead+thanksTxt(false)+"Pour débloquer le palier "+(st.p+1)+", il faut "+need+" pièces. Envoyez vos cadeaux !");
     if($("tlon").value==="2"){var left=window.TOLLWAIT||60,pp=st.p;clearInterval(st.tollI);st.tollI=setInterval(function(){left--;if(st.mode!=="toll"||st.p!==pp){clearInterval(st.tollI);return}$("spS").textContent="Classement provisoire · suite automatique dans "+left+" s";if(left<=0){clearInterval(st.tollI);unlock(null,true)}},1000)}
   }else{
     st.mode="recap";$("spGo").textContent="Palier suivant";$("spGo").classList.remove("hide");show("splash");
-    var pq=st.p;say("Fin du palier "+st.p+" ! "+lead+"On enchaîne avec le palier "+(st.p+1)+" !",function(){setTimeout(function(){if(st.mode==="recap"&&st.p===pq)$("spGo").click()},2500)});
+    var pq=st.p;say("Fin du palier "+st.p+" ! "+lead+thanksTxt(false)+"On enchaîne avec le palier "+(st.p+1)+" !",function(){setTimeout(function(){if(st.mode==="recap"&&st.p===pq)$("spGo").click()},2500)});
   }
 }
 function renderToll(){
@@ -786,7 +808,7 @@ function finish(){musStop();
   var b=$("board");b.innerHTML="";
   r.forEach(function(x,i){var d=document.createElement("div");d.className="line";d.textContent=(i<3?["🥇","🥈","🥉"][i]+" ":(i+1)+". ")+x[0]+" — "+x[1]+" pt";b.appendChild(d)});if(!r.length)b.textContent="Aucun joueur";
   show("end");sWin();confetti();
-  say(r.length?"La partie est terminée ! "+r[0][0]+" remporte le Quiz Caraïbes avec "+r[0][1]+" points ! Félicitations !":"La partie est terminée, mais personne n’a marqué !");
+  say(r.length?"La partie est terminée ! "+r[0][0]+" remporte le Quiz Caraïbes avec "+r[0][1]+" points ! Félicitations ! "+thanksTxt(true)+"À bientôt pour un nouveau quiz !":"La partie est terminée, mais personne n’a marqué ! "+thanksTxt(true)+"À bientôt !");
 }
 /* écran d’accueil */
 (function(){
