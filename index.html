@@ -266,6 +266,8 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <div class="card">
 <label for="tm">Temps par question</label>
 <select id="tm"><option value="8">8 secondes</option><option value="12">12 secondes</option><option value="15" selected>15 secondes</option><option value="20">20 secondes</option></select>
+<label for="scm">Barème des points</label>
+<select id="scm"><option value="1" selected>Tous les bons répondeurs : du plus rapide (le plus de points) au moins rapide (1 point)</option><option value="0">Seulement les 3 premiers : 3, 2, 1 points</option></select>
 <label for="tlon">Péage entre les paliers</label>
 <select id="tlon"><option value="2" selected>Oui : 5 à 7 pièces, sinon on continue après 60 s</option><option value="1">Oui : 5 à 7 pièces, on attend les cadeaux</option><option value="0">Non : passage libre, tout s’enchaîne</option></select>
 <label class="chk"><input type="checkbox" id="voice" checked> Voix du commentateur</label>
@@ -278,7 +280,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 </div>
 <div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
 <button id="go">Lancer la partie</button>
-<p class="note">Les spectateurs répondent A, B, C ou D dans les commentaires. Les trois premiers à répondre juste gagnent 3, 2, 1 points.</p>
+<p class="note">Les spectateurs répondent A, B, C ou D dans les commentaires. Tous ceux qui répondent juste gagnent des points : le plus rapide en reçoit le plus, le moins rapide 1 point (réglable avant la partie).</p>
 </section>
 
 <section id="splash" class="hide">
@@ -357,10 +359,10 @@ Q(3,"Géographie","Quel volcan domine la Basse-Terre en Guadeloupe ?","La Soufri
 Q(3,"Histoire","Quelle ville martiniquaise a été détruite par l’éruption de la Montagne Pelée en 1902 ?","Saint-Pierre","Le Marin","Trinité","Sainte-Anne"),
 Q(3,"Traditions","Comment s’appelle le roi du carnaval, brûlé à la fin, aux Antilles françaises ?","Vaval","Mas","Bwa Bandé","Mardi Gras"),
 Q(3,"Musique","Dans quel pays est né le steelpan ?","Trinité-et-Tobago","La Jamaïque","Cuba","Haïti"),
-Q(3,"Histoire","Quel homme est une figure majeure de la révolution haïtienne ?","Toussaint Louverture","Simón Bolívar","Fidel Castro","Bob Marley"),
+Q(3,"Gastronomie","Le maracudja est le nom créole de quel fruit ?","Le fruit de la passion","La mangue","La papaye","La noix de coco"),
 Q(3,"Géographie","Quel est le point culminant de la Martinique ?","La Montagne Pelée","La Soufrière","Le Mont Scenery","Le Pico Duarte"),
 Q(3,"Gastronomie","Le rhum agricole est fabriqué à partir de quoi ?","Du jus de canne à sucre","De la mélasse","Du maïs","De la banane"),
-Q(3,"Traditions","Quelle fête avec défilés et déguisements précède le carême aux Antilles ?","Le carnaval","La Toussaint","Noël","La fête de la musique"),
+Q(3,"Géographie","Comment s’appelle le célèbre rocher au large du sud de la Martinique, jadis surnommé « vaisseau de Sa Majesté » ?","Le rocher du Diamant","Le Pain de Sucre","La Roche Percée","Le Piton des Neiges"),
 Q(3,"Géographie","L’île de Saint-Martin est partagée entre la France et quel pays ?","Les Pays-Bas","L’Espagne","Le Royaume-Uni","Le Danemark"),
 Q(3,"Sport","Quel footballeur né à Pointe-à-Pitre a été champion du monde 1998 avec la France ?","Lilian Thuram","Thierry Henry","Zinédine Zidane","Didier Deschamps"),
 Q(4,"Histoire","En quelle année l’esclavage a-t-il été définitivement aboli dans les colonies françaises ?","1848","1794","1802","1865"),
@@ -371,13 +373,13 @@ Q(4,"Géographie","Quelle île de Guadeloupe est surnommée la « Grande Galette
 Q(4,"Géographie","Quel archipel guadeloupéen comprend Terre-de-Haut et Terre-de-Bas ?","Les Saintes","Les Grenadines","Les Bahamas","Les îles Turques"),
 Q(4,"Gastronomie","Quel plat créole est parfumé avec une poudre d’épices jaune ?","Le colombo","Les accras","Le blaff","La fricassée"),
 Q(4,"Gastronomie","Le blaff est une spécialité à base de quoi ?","Poisson ou fruits de mer","Porc","Banane plantain","Riz et haricots"),
-Q(4,"Histoire","Quel explorateur est arrivé aux Antilles en 1492 ?","Christophe Colomb","Magellan","Vasco de Gama","Pedro Cabral"),
+Q(4,"Culture","Le bèlè est une danse et un tambour traditionnels de quelle île ?","La Martinique","Cuba","La Barbade","La Jamaïque"),
 Q(4,"Culture","Quelle religion afro-caribéenne est née à Haïti ?","Le vaudou","Le rastafarisme","La santería","L’obeah"),
 Q(5,"Histoire","En quelle année Haïti a-t-il proclamé son indépendance ?","1804","1791","1825","1848"),
 Q(5,"Histoire","Quel dirigeant a proclamé l’indépendance d’Haïti en 1804 ?","Jean-Jacques Dessalines","Toussaint Louverture","Henri Christophe","Alexandre Pétion"),
 Q(5,"Géographie","Quelle est la capitale de la Dominique ?","Roseau","Castries","Kingstown","Basseterre"),
-Q(5,"Géographie","Quelle est la capitale de Sainte-Lucie ?","Castries","Roseau","Saint-Georges","Port-d’Espagne"),
-Q(5,"Géographie","Quelle est la capitale de la Barbade ?","Bridgetown","Kingston","Nassau","Willemstad"),
+Q(5,"Gastronomie","Quelle soupe de potiron est servie en Haïti le 1er janvier pour fêter l’indépendance ?","La soupe joumou","Le bouillon de poule","Le lalo","Le sanglier créole"),
+Q(5,"Musique","Dans quel pays est née la bachata ?","La République dominicaine","Cuba","Haïti","Porto Rico"),
 Q(5,"Géographie","Quelle est la capitale de Trinité-et-Tobago ?","Port-d’Espagne","San Fernando","Scarborough","Chaguanas"),
 Q(5,"Musique","Quel chanteur cubain a joué dans le Buena Vista Social Club ?","Compay Segundo","Bob Marley","Harry Belafonte","Shaggy"),
 Q(5,"Culture","Quel poète martiniquais a cofondé le mouvement de la négritude ?","Aimé Césaire","Édouard Glissant","Frantz Fanon","Patrick Chamoiseau"),
@@ -385,7 +387,7 @@ Q(5,"Culture","Quel écrivain martiniquais a reçu le prix Goncourt en 1992 pour
 Q(5,"Sport","La yole ronde est un bateau utilisé pour quelle compétition en Martinique ?","Les courses à la voile","La pêche à la baleine","La plongée","Le surf"),
 Q(6,"Géographie","Quelle île est surnommée « l’île nature » de la Caraïbe ?","La Dominique","Sainte-Lucie","La Grenade","Montserrat"),
 Q(6,"Géographie","Quelle île est surnommée l’île aux épices ?","La Grenade","La Barbade","Antigua","Tobago"),
-Q(6,"Histoire","Qui était « Papa Doc », dictateur d’Haïti ?","François Duvalier","Jean-Bertrand Aristide","Jean-Claude Duvalier","Jean-Jacques Dessalines"),
+Q(6,"Histoire","Qui était « Papa Doc », dictateur d’Haïti ?","François Duvalier","Jean-Bertrand Aristide","Paul Magloire","Jean-Jacques Dessalines"),
 Q(6,"Culture","Quelle île caribéenne est à l’origine du limbo, danse sous une barre ?","Trinidad","Haïti","Cuba","La Martinique"),
 Q(6,"Musique","De quel pays vient Celia Cruz, reine de la salsa ?","Cuba","Porto Rico","La Jamaïque","Haïti"),
 Q(6,"Gastronomie","Quel est le plat national de la Jamaïque, à base d’ackee ?","Ackee et poisson salé","Poulet jerk","Riz aux pois rouges","Patty au bœuf"),
@@ -398,9 +400,9 @@ Q(7,"Histoire","Quelle crise de 1962 a opposé les États-Unis et l’URSS à pr
 Q(7,"Histoire","Quelle colonie française était surnommée « la Perle des Antilles » ?","Saint-Domingue","La Martinique","La Guadeloupe","Sainte-Lucie"),
 Q(7,"Histoire","En quelle année la France a-t-elle commencé à coloniser la Guadeloupe et la Martinique ?","1635","1492","1685","1763"),
 Q(7,"Histoire","Comment s’appelle le texte de 1685 qui encadrait l’esclavage dans les colonies françaises ?","Le Code noir","Le Code civil","Le Code pénal","Le Code Napoléon"),
-Q(7,"Musique","Comment s’appelait le groupe de Bob Marley ?","The Wailers","The Skatalites","Third World","Black Uhuru"),
+Q(7,"Musique","Quel style jamaïcain très rythmé, né vers 1960 et joué avec des cuivres, a précédé le rocksteady et le reggae ?","Le ska","Le calypso","Le mambo","Le kompa"),
 Q(7,"Musique","Quel style cubain est à l’origine de la salsa ?","Le son cubain","Le zouk","Le kompa","Le calypso"),
-Q(7,"Culture","Quel tissu à carreaux colorés est emblématique des tenues antillaises ?","Le madras","Le wax","Le batik","Le tartan"),
+Q(7,"Gastronomie","Comment s’appelle le plat cubain de riz et de haricots noirs, dont le nom évoque l’histoire de l’Espagne ?","Moros y cristianos","Le ceviche","La paella","Le gallo pinto"),
 Q(7,"Géographie","Quelle est la capitale de la Grenade ?","Saint-Georges","Kingstown","Castries","Basseterre"),
 Q(7,"Géographie","Quelle est la capitale de Saint-Kitts-et-Nevis ?","Basseterre","Roseau","Plymouth","Charlestown"),
 Q(8,"Géographie","Quelle est la capitale d’Antigua-et-Barbuda ?","Saint John’s","Basseterre","Roseau","Bridgetown"),
@@ -422,7 +424,7 @@ Q(9,"Géographie","Quelle est la plus grande île de l’archipel de la Guadelou
 Q(9,"Gastronomie","Quel fruit antillais est appelé « soursop » en anglais ?","Le corossol","La carambole","La goyave","Le maracudja"),
 Q(9,"Gastronomie","Le matété est un plat de Guadeloupe à base de quoi ?","Crabes et riz","Morue et banane","Igname et porc","Poulet et lentilles"),
 Q(9,"Culture","Quel pays organise le festival Crop Over ?","La Barbade","Trinité-et-Tobago","La Jamaïque","La Grenade"),
-Q(9,"Sport","Quel judoka né à Pointe-à-Pitre est champion olympique ?","Teddy Riner","David Douillet","Djamel Bouras","Stéphane Traineau"),
+Q(9,"Culture","Quel écrivain haïtien est l’auteur de « Gouverneurs de la rosée » ?","Jacques Roumain","Dany Laferrière","Jacques Stephen Alexis","René Depestre"),
 Q(10,"Histoire","Quel événement a détruit en grande partie Pointe-à-Pitre en 1843 ?","Un tremblement de terre","Une éruption","Un incendie","Un cyclone"),
 Q(10,"Histoire","Quelle cérémonie d’août 1791 est considérée comme le début de la révolution haïtienne ?","Bois-Caïman","Vertières","Crête-à-Pierrot","Fort-Dauphin"),
 Q(10,"Histoire","Quelle bataille de 1803 a scellé la défaite de l’armée française en Haïti ?","Vertières","Bois-Caïman","Crête-à-Pierrot","Ravine-à-Couleuvres"),
@@ -723,16 +725,16 @@ function vote(u,k,pic){
   else{c.textContent=String(u).replace("@","").charAt(0).toUpperCase();c.style.background=VC[(u.charCodeAt(1)||0)%VC.length]}
   var mr=box.querySelector(".more");if(mr)box.insertBefore(c,mr);else box.appendChild(c);st.cnt[k]++;
 }
-function showGot(){$("got").textContent=st.rev&&st.got.length?st.got.map(function(p,i){return (i+1)+". "+p+" +"+st.gotPts[i]}).join("   "):st.rev?"":"Pseudo puis Entrée à chaque bonne réponse (3, 2, 1 points)"}
+function showGot(){$("got").textContent=st.rev&&st.got.length?st.got.slice(0,6).map(function(p,i){return (i+1)+". "+p+" +"+st.gotPts[i]}).join("   ")+(st.got.length>6?"   … +"+(st.got.length-6)+" autres":""):st.rev?"":"Pseudo puis Entrée à chaque bonne réponse (du plus rapide au moins rapide)"}
 function addPts(){var p=$("who").value.trim();$("who").value="";givePts(p)}
 function givePts(p){
-  if(!p||!st.open||st.got.length>=3||st.got.indexOf(p)>=0)return;
+  if(!p||!st.open||st.got.length>=($("scm").value==="0"?3:9999)||st.got.indexOf(p)>=0)return;
   st.got.push(p);showGot();
 }
 function applyResults(){
   var out=[],before=rank()[0],bonuses=[];
   st.got.forEach(function(p,pos){
-    var pts=PTS[pos]*mult(st.p)*(st.gold?2:1),dbl=!!st.dbl[p];
+    var base=$("scm").value==="0"?PTS[pos]:st.got.length-pos,pts=base*mult(st.p)*(st.gold?2:1),dbl=!!st.dbl[p];
     if(dbl){pts*=2;delete st.dbl[p]}
     add(p,pts);st.gotPts[pos]=pts;
     st.streak[p]=(st.streak[p]||0)+1;if(st.streak[p]%3===0){add(p,1);bonuses.push(p)}
@@ -751,7 +753,7 @@ function reveal(){
   else{
     var r=applyResults();showGot();renderTop();sWin();confetti();
     var now=rank()[0],txt=vs+ans+"Bravo à ";
-    txt+=st.got.length===1?r.list[0]+" !":r.list.slice(0,-1).join(", ")+" et "+r.list[r.list.length-1]+" !";
+    var L=r.list.length>4?r.list.slice(0,3):r.list;txt+=L.length===1?L[0]+" !":L.slice(0,-1).join(", ")+(r.list.length>4?", ":" et ")+L[L.length-1]+(r.list.length>4?" et "+(r.list.length-3)+" autres bonnes réponses !":" !");
     if(r.bonuses.length){txt+=" Série de trois pour "+r.bonuses.join(" et ")+", point bonus !";toast("🔥 "+r.bonuses.join(", ")+" : série de 3, +1 point")}
     if(now&&r.before&&now[0]!==r.before[0]){flashLose();txt+=" "+now[0]+" prend la tête du classement !"}
     else if((st.i+1)%3===0&&now){txt+=" "+now[0]+" est en tête avec "+now[1]+" points."}
