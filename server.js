@@ -18,6 +18,7 @@ function send(ws, o) { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function all(o) { wss.clients.forEach((c) => send(c, o)); }
 
 let conn = null, current = null, quietUntil = Infinity;
+const st = { recu: 0, ignore: 0 };
 
 async function connect(username) {
   if (conn && current === username) {
@@ -26,11 +27,12 @@ async function connect(username) {
   }
   try { conn && conn.disconnect(); } catch {}
   current = username;
+  st.recu = 0; st.ignore = 0;
   const Conn = TL.TikTokLiveConnection || TL.WebcastPushConnection;
   quietUntil = Infinity; // on ignore les anciens commentaires que TikTok renvoie à la connexion
   conn = new Conn(username);
   const E = TL.WebcastEvent || {};
-  conn.on(E.CHAT || "chat", (d) => { if (Date.now() < quietUntil || isStale(d)) return; const m = parseChat(d); if (m) all({ type: "chat", ...m }); });
+  conn.on(E.CHAT || "chat", (d) => { st.recu++; if (Date.now() < quietUntil || isStale(d)) { st.ignore++; console.log("chat ignoré (ancien ou trop tôt)"); all({ type: "dbg", recu: st.recu, ignore: st.ignore }); return; } all({ type: "dbg", recu: st.recu, ignore: st.ignore }); const m = parseChat(d); if (m) { console.log("chat", m.user, JSON.stringify(m.text)); all({ type: "chat", ...m }); } else console.log("chat illisible", JSON.stringify(d).slice(0, 300)); });
   conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
   conn.on(E.MEMBER || "member", (d) => { if (Date.now() < quietUntil) return; const id = userId(d); if (id) all({ type: "join", user: "@" + id }); });
   conn.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });

@@ -274,7 +274,8 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label for="vsel">Choix de la voix</label><div class="row"><select id="vsel"></select><button id="vtest" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 <label class="chk"><input type="checkbox" id="snd" checked> Sons et bruitages</label>
 <label for="vcase">Réponses acceptées dans le chat</label>
-<select id="vcase"><option value="any">A, B, C, D (majuscules ou minuscules)</option><option value="up" selected>A, B, C, D en majuscules seulement</option></select>
+<select id="vcase"><option value="any" selected>A, B, C, D (majuscules ou minuscules)</option><option value="up">A, B, C, D en majuscules seulement</option></select>
+<label class="chk"><input type="checkbox" id="hostok"> Accepter les réponses de mon propre compte (pour tester seul ou en famille)</label>
 <label class="chk"><input type="checkbox" id="mus" checked> Musique d’ambiance</label>
 <label for="mstyle">Style de la musique</label><div class="row"><select id="mstyle"><option value="gwoka" selected>Gwoka : tambours ka et chacha</option><option value="zouk">Zouk-gwoka : groove avec basse et piano</option></select><button id="mprev" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 </div>
@@ -576,7 +577,8 @@ function connectTT(){
     ws.onopen=function(){ws.send(JSON.stringify({type:"connect",username:u}))};
     ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
       if(m.type==="status"){auto=m.ok===true;$("cs").textContent=m.text}
-      else if(m.type==="chat"){onChat(m.user,m.text,m.pic)}
+      else if(m.type==="dbg"){dbgT="TikTok a envoyé "+m.recu+" message"+(m.recu>1?"s":"")+(m.ignore?" ("+m.ignore+" ignoré"+(m.ignore>1?"s":"")+" car ancien)":"");if(auto)$("cs").textContent="Connecté · "+dbgT}
+      else if(m.type==="chat"){chatN++;if(auto)$("cs").textContent="Connecté · "+dbgT+" · "+chatN+" arrivé"+(chatN>1?"s":"")+" dans le jeu";onChat(m.user,m.text,m.pic)}
       else if(m.type==="gift"){onGift(m.user,m.coins)}
       else if(m.type==="likes"){onLikes(m.total)}
       else if(m.type==="join"){onJoin(m.user)}};
@@ -584,14 +586,14 @@ function connectTT(){
     ws.onerror=function(){auto=false;$("cs").textContent="Serveur introuvable : mode manuel."};
   }catch(x){$("cs").textContent="Serveur introuvable : mode manuel."}
 }
-var HOST="";
+var HOST="",chatN=0,dbgT="";
 function clog(u,t,r){var b=$("chatlog");if(!b)return;var d=document.createElement("div");d.textContent=u+" : « "+String(t).slice(0,40)+" » → "+r;b.insertBefore(d,b.firstChild);while(b.children.length>12)b.removeChild(b.lastChild)}
 function onChat(u,t,pic){
   if(!auto)return;
   var raw=String(t||""),up=$("vcase").value==="up";
   var m=/^\s*([ABCD])\s*[.!)]?\s*$/i.exec(raw);
-  if(!m){if(/^\s*[A-Da-d]\b/.test(raw))clog(u,raw,"ignoré");return}
-  if(HOST&&u.toLowerCase()==="@"+HOST){clog(u,raw,"ignoré (c’est toi)");return}
+  if(!m){clog(u,raw,"pas une réponse (écris seulement A, B, C ou D)");return}
+  if(HOST&&u.toLowerCase()==="@"+HOST&&!$("hostok").checked){clog(u,raw,"ignoré (compte du live)");return}
   if(up&&m[1]!==m[1].toUpperCase()){clog(u,raw,"ignoré (minuscule)");return}
   if(!st.open||st.ans[u]){clog(u,raw,st.ans[u]?"déjà voté":"trop tôt ou trop tard");return}
   clog(u,raw,"vote "+m[1].toUpperCase());
