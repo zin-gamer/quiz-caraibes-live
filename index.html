@@ -279,7 +279,7 @@ details.regiew{margin-top:6px}details.regiew>summary{font-size:13px}
 <label class="chk"><input type="checkbox" id="mus" checked> Musique d’ambiance</label>
 <label for="mstyle">Style de la musique</label><div class="row"><select id="mstyle"><option value="gwoka" selected>Gwoka : tambours ka et chacha</option><option value="zouk">Zouk-gwoka : groove avec basse et piano</option></select><button id="mprev" class="g" style="width:104px;font-size:15px">Écouter</button></div>
 </div>
-<div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
+<div class="card"><label for="tt">Pseudo TikTok du live (sans @)</label><div class="row"><input type="text" id="tt" placeholder="monpseudo" value="zindienplayz" maxlength="40" autocomplete="off"><button id="ttb" style="width:130px;font-size:18px">Connecter</button></div><div class="note" id="cs" style="margin:0">Mode manuel : tu tapes les pseudos toi-même.</div></div>
 <button id="go">Lancer la partie</button>
 <p class="note">Les spectateurs répondent A, B, C ou D dans les commentaires. Tous ceux qui répondent juste gagnent des points : le plus rapide en reçoit le plus, le moins rapide 1 point (réglable avant la partie).</p>
 </section>
@@ -587,6 +587,11 @@ function connectTT(){
   }catch(x){$("cs").textContent="Serveur introuvable : mode manuel."}
 }
 var HOST="",chatN=0,dbgT="";
+/* connexion automatique : pas besoin de taper le pseudo, on réessaie tant que le live n'est pas connecté */
+(function(){try{var sv=localStorage.getItem("ttUser");if(sv)$("tt").value=sv}catch(x){}
+  $("tt").addEventListener("change",function(){try{localStorage.setItem("ttUser",$("tt").value.trim())}catch(x){}});
+  function tryAuto(){if(!auto&&$("tt").value.trim())connectTT()}
+  setTimeout(tryAuto,1500);setInterval(tryAuto,20000)})();
 function clog(u,t,r){var b=$("chatlog");if(!b)return;var d=document.createElement("div");d.textContent=u+" : « "+String(t).slice(0,40)+" » → "+r;b.insertBefore(d,b.firstChild);while(b.children.length>12)b.removeChild(b.lastChild)}
 function onChat(u,t,pic){
   if(!auto)return;
