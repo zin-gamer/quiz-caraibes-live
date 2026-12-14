@@ -30,7 +30,16 @@ async function connect(username) {
   st.recu = 0; st.ignore = 0;
   const Conn = TL.TikTokLiveConnection || TL.WebcastPushConnection;
   quietUntil = Infinity; // on ignore les anciens commentaires que TikTok renvoie à la connexion
-  conn = new Conn(username);
+  try {
+    const opts = { processInitialData: false };
+    if (process.env.EULER_KEY) opts.signApiKey = process.env.EULER_KEY;
+    conn = new Conn(username, opts);
+  } catch (e) {
+    current = null; conn = null;
+    console.log("erreur création connexion", e && e.message);
+    all({ type: "status", ok: false, text: "Connexion impossible (" + (e.message || e) + "). Mode manuel." });
+    return;
+  }
   const E = TL.WebcastEvent || {};
   conn.on(E.CHAT || "chat", (d) => { st.recu++; if (Date.now() < quietUntil || isStale(d)) { st.ignore++; console.log("chat ignoré (ancien ou trop tôt)"); all({ type: "dbg", recu: st.recu, ignore: st.ignore }); return; } all({ type: "dbg", recu: st.recu, ignore: st.ignore }); const m = parseChat(d); if (m) { console.log("chat", m.user, JSON.stringify(m.text)); all({ type: "chat", ...m }); } else console.log("chat illisible", JSON.stringify(d).slice(0, 300)); });
   conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
@@ -45,6 +54,9 @@ async function connect(username) {
     all({ type: "status", ok: false, text: "Connexion impossible (" + (e.message || e) + "). Vérifie que le live est lancé. Mode manuel." });
   }
 }
+
+process.on("uncaughtException", (e) => console.log("erreur", e && e.message));
+process.on("unhandledRejection", (e) => console.log("rejet", e && e.message));
 
 wss.on("connection", (ws) => {
   ws.on("message", (m) => {
