@@ -537,18 +537,25 @@ function loadVoices(){
   VLIST.forEach(function(v){var p=document.createElement("option");p.value=v.name;p.textContent=v.name+" ("+v.lang+")";sel.appendChild(p)});
   sel.value=cur;if(sel.value!==cur)sel.value=""}
 function curVoice(){if(!VLIST.length)return null;if(VSEL){for(var i=0;i<VLIST.length;i++)if(VLIST[i].name===VSEL)return VLIST[i]}return VLIST[0]}
-function clean(t){return t.replace(/@/g,"").replace(/\bx\s?(\d)\b/gi,"fois $1").replace(/\bpts\b/gi,"points").replace(/\+\s?(\d)/g,"plus $1").replace(/\s·\s/g,", ").replace(/Basse-Terre/g,"Basse Terre")}
+var PRON=[[/\bquiz\b/gi,"kwize"],[/\blive\b/gi,"laïve"],[/\bTik\s?Tok\b/gi,"Tik Tok"],[/\bzindienplayz\b/gi,"Zindien Pléze"],
+  [/\bgwoka\b/gi,"gouoka"],[/bèlè/gi,"bélé"],[/\bmaracudja\b/gi,"maracoudja"],[/\bjoumou\b/gi,"djoumou"],[/\bbachata\b/gi,"batchata"],
+  [/Misi[ée] Sadik/gi,"Missié Sadik"],[/Kassav['’]?/gi,"Kassave"],[/\bmoros y cristianos\b/gi,"moros i cristianos"],
+  [/\bska\b/gi,"ska"],[/\bzouk\b/gi,"zouk"],[/\bka\b/g,"ka"],[/\bTop\s?(\d+)/g,"Top $1"],[/\bTop 5\b/g,"Top cinq"],[/\b1er\b/gi,"premier"],[/\b1ère\b/gi,"première"],
+  [/\bPalier\s1\b/g,"Palier un"],[/\bN°\s?/g,"numéro "],[/&/g,"et"],[/%/g," pour cent"]];
+function pseudoSay(t){return t.replace(/@([A-Za-z0-9_.\-]+)/g,function(m,n){n=n.replace(/[_.\-]+/g," ").replace(/([a-zà-ÿ])([A-Z])/g,"$1 $2").replace(/\d{4,}/g,"").replace(/(\D)(\d+)$/,"$1").trim();return n||"un spectateur"})}
+function clean(t){t=pseudoSay(t);PRON.forEach(function(r){t=t.replace(r[0],r[1])});
+  return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/@/g,"").replace(/\bx\s?(\d)\b/gi,"fois $1").replace(/\bpts\b/gi,"points").replace(/\+\s?(\d)/g,"plus $1").replace(/\s·\s/g,", ").replace(/Basse-Terre/g,"Basse Terre").replace(/\s{2,}/g," ")}
 function speakChunks(t,fin,id){
   var parts=[];clean(t).split(/\s*\.\.\.\s*/).forEach(function(seg){(seg.match(/[^.!?…]+[.!?…]*/g)||[]).forEach(function(p){p=p.trim();if(/[A-Za-zÀ-ÿ0-9]/.test(p))parts.push(p)})});
   if(!parts.length){fin();return}
   var V=curVoice();speechSynthesis.cancel();
   (function nxt(i){
     if(i>=parts.length){fin();return}
-    var p=parts[i],u=new SpeechSynthesisUtterance(p),end=p.slice(-1),pause=90;
+    var p=parts[i],u=new SpeechSynthesisUtterance(p),end=p.slice(-1),pause=170;
     if(V){u.voice=V;u.lang=V.lang}else u.lang="fr-FR";
-    u.rate=1.03;u.pitch=1;u.volume=1;
-    if(end==="!"){u.rate=1.09;u.pitch=1.1;pause=120}
-    else if(end==="?"){u.rate=1.0;u.pitch=1.07;pause=160}
+    u.rate=.97;u.pitch=1;u.volume=1;
+    if(end==="!"){u.rate=1.03;u.pitch=1.05;pause=160}
+    else if(end==="?"){u.rate=.97;u.pitch=1.04;pause=220}
     else if(end==="…"){u.rate=.9;u.pitch=.9;pause=380}
     else if(/^(Les jeux|Temps écoulé|Plus personne)/.test(p)){u.rate=.95;u.pitch=.92}
     var nx=function(){if(id!==sayId){fin();return}setTimeout(function(){nxt(i+1)},pause)};
@@ -590,8 +597,8 @@ var HOST="",chatN=0,dbgT="";
 /* connexion automatique : pas besoin de taper le pseudo, on réessaie tant que le live n'est pas connecté */
 (function(){try{var sv=localStorage.getItem("ttUser");if(sv)$("tt").value=sv}catch(x){}
   $("tt").addEventListener("change",function(){try{localStorage.setItem("ttUser",$("tt").value.trim())}catch(x){}});
-  function tryAuto(){if(!auto&&$("tt").value.trim())connectTT()}
-  setTimeout(tryAuto,1500);setInterval(tryAuto,20000)})();
+  function tryAuto(){if(auto||!$("tt").value.trim())return;if(/limit_account|daily limit/i.test($("cs").textContent))return;connectTT()}
+  setTimeout(tryAuto,1500);setInterval(tryAuto,60000)})();
 function clog(u,t,r){var b=$("chatlog");if(!b)return;var d=document.createElement("div");d.textContent=u+" : « "+String(t).slice(0,40)+" » → "+r;b.insertBefore(d,b.firstChild);while(b.children.length>12)b.removeChild(b.lastChild)}
 function onChat(u,t,pic){
   if(!auto)return;
