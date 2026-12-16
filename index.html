@@ -576,7 +576,7 @@ function renderTop(){lines($("top"),5);var tp=$("top");if(tp.firstChild&&tp.firs
 function add(p,n){st.sc[p]=Math.max(0,(st.sc[p]||0)+n)}
 /* connexion TikTok */
 function connectTT(){
-  var u=$("tt").value.trim().replace(/^@/,"");if(!u)return;HOST=u.toLowerCase();
+  var u=$("tt").value.trim().replace(/^@/,"").toLowerCase();if(!u)return;$("tt").value=u;HOST=u;
   $("cs").textContent="Connexion en cours…";
   try{if(ws)ws.close()}catch(x){}
   try{
@@ -595,7 +595,7 @@ function connectTT(){
 }
 var HOST="",chatN=0,dbgT="";
 /* connexion automatique : pas besoin de taper le pseudo, on réessaie tant que le live n'est pas connecté */
-(function(){try{var sv=localStorage.getItem("ttUser");if(sv)$("tt").value=sv}catch(x){}
+(function(){try{var sv=localStorage.getItem("ttUser");if(sv)$("tt").value=sv.toLowerCase()}catch(x){}
   $("tt").addEventListener("change",function(){try{localStorage.setItem("ttUser",$("tt").value.trim())}catch(x){}});
   function tryAuto(){if(auto||!$("tt").value.trim())return;if(/limit_account|daily limit/i.test($("cs").textContent))return;connectTT()}
   setTimeout(tryAuto,1500);setInterval(tryAuto,60000)})();

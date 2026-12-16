@@ -26,6 +26,7 @@ async function connect(username) {
     return;
   }
   try { conn && conn.disconnect(); } catch {}
+  console.log("CONNECT demandé pour", username, "clé euler:", process.env.EULER_KEY ? "oui" : "non");
   current = username;
   st.recu = 0; st.ignore = 0;
   const Conn = TL.TikTokLiveConnection || TL.WebcastPushConnection;
@@ -45,12 +46,18 @@ async function connect(username) {
   conn.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
   conn.on(E.MEMBER || "member", (d) => { if (Date.now() < quietUntil) return; const id = userId(d); if (id) all({ type: "join", user: "@" + id }); });
   conn.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });
+  let nEv = 0;
+  conn.on(E.MEMBER || "member", () => { if (++nEv % 5 === 1) console.log("événement join reçu, total", nEv); });
+  conn.on(E.DISCONNECTED || "disconnected", () => console.log("DÉCONNECTÉ du live"));
+  conn.on(E.ERROR || "error", (er) => console.log("erreur live", String(er && (er.message || er)).slice(0, 200)));
   try {
     await conn.connect();
     quietUntil = Date.now() + 4000;
+    console.log("CONNECTÉ au live de", username);
     all({ type: "status", ok: true, text: "Connecté au live de @" + username });
   } catch (e) {
     current = null;
+    console.log("CONNEXION ÉCHOUÉE:", String(e && (e.message || e)).slice(0, 400));
     all({ type: "status", ok: false, text: "Connexion impossible (" + (e.message || e) + "). Vérifie que le live est lancé. Mode manuel." });
   }
 }
@@ -62,7 +69,7 @@ wss.on("connection", (ws) => {
   ws.on("message", (m) => {
     try {
       const o = JSON.parse(m);
-      if (o.type === "connect" && /^[\w.]{2,40}$/.test(o.username)) connect(o.username);
+      if (o.type === "connect" && /^[\w.]{2,40}$/.test(o.username)) connect(String(o.username).toLowerCase());
     } catch {}
   });
 });
