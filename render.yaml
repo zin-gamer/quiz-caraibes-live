@@ -3,7 +3,7 @@ services:
     name: quiz-caraibes-live
     runtime: node
     plan: free
-    buildCommand: npm install && (pip3 install --break-system-packages piper-tts || pip3 install piper-tts || true)
+    buildCommand: npm install
     startCommand: npm start
     envVars:
       - key: NODE_VERSION

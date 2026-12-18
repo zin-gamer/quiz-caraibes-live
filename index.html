@@ -552,36 +552,22 @@ function clean(t){t=pseudoSay(t);PRON.forEach(function(r){t=t.replace(r[0],r[1])
 function speakChunks(t,fin,id){
   var parts=[];clean(t).split(/\s*\.\.\.\s*/).forEach(function(seg){(seg.match(/[^.!?…]+[.!?…]*/g)||[]).forEach(function(p){p=p.trim();if(/[A-Za-zÀ-ÿ0-9]/.test(p))parts.push(p)})});
   if(!parts.length){fin();return}
-  var V=curVoice();if(window.speechSynthesis)speechSynthesis.cancel();stopRemote();
+  var V=curVoice();speechSynthesis.cancel();
   (function nxt(i){
     if(i>=parts.length){fin();return}
-    var p=parts[i],end=p.slice(-1),pause=170;
-    if(end==="!")pause=160;else if(end==="?")pause=220;else if(end==="…")pause=380;
+    var p=parts[i],u=new SpeechSynthesisUtterance(p),end=p.slice(-1),pause=170;
+    if(V){u.voice=V;u.lang=V.lang}else u.lang="fr-FR";
+    u.rate=.97;u.pitch=1;u.volume=1;
+    if(end==="!"){u.rate=1.03;u.pitch=1.05;pause=160}
+    else if(end==="?"){u.rate=.97;u.pitch=1.04;pause=220}
+    else if(end==="…"){u.rate=.9;u.pitch=.9;pause=380}
+    else if(/^(Les jeux|Temps écoulé|Plus personne)/.test(p)){u.rate=.95;u.pitch=.92}
     var nx=function(){if(id!==sayId){fin();return}setTimeout(function(){nxt(i+1)},pause)};
-    playRemote(p,nx,function(){speakBrowser(p,end,V,nx)})})(0)}
-var REM=null;
-function stopRemote(){if(REM){try{REM.pause()}catch(e){}REM=null}}
-function playRemote(p,ok,fallback){
-  var au=new Audio("/tts?t="+encodeURIComponent(p));REM=au;var done=false;
-  function end(){if(done)return;done=true;if(REM===au)REM=null;ok()}
-  au.onended=end;
-  au.onerror=function(){if(done)return;done=true;if(REM===au)REM=null;fallback()};
-  var pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(done)return;done=true;fallback()});
-}
-function speakBrowser(p,end,V,nx){
-  if(!window.speechSynthesis){nx();return}
-  var u=new SpeechSynthesisUtterance(p);
-  if(V){u.voice=V;u.lang=V.lang}else u.lang="fr-FR";
-  u.rate=.97;u.pitch=1;u.volume=1;
-  if(end==="!"){u.rate=1.03;u.pitch=1.05}
-  else if(end==="?"){u.rate=.97;u.pitch=1.04}
-  else if(end==="…"){u.rate=.9;u.pitch=.9}
-  else if(/^(Les jeux|Temps écoulé|Plus personne)/.test(p)){u.rate=.95;u.pitch=.92}
-  u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)}
+    u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)})(0)}
 function say(t,cb){$("com").textContent=t.replace(/ \.\.\. /g," · ");anim($("com"),"pop");
   var id=++sayId,cw=$("comwrap"),done=false;cw.classList.add("speaking");musDuck(true);
   function fin(){if(done)return;done=true;if(id===sayId){cw.classList.remove("speaking");musDuck(false)}if(cb)cb()}
-  if($("voice").checked){try{if(window.speechSynthesis)speechSynthesis.cancel();speakChunks(t,fin,id);setTimeout(fin,Math.max(4500,t.length*115+900))}catch(e){fin()}}
+  if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();speakChunks(t,fin,id);setTimeout(fin,Math.max(4500,t.length*115+900))}catch(e){fin()}}
   else{setTimeout(fin,Math.max(900,t.length*55))}}
 function toast(t){var box=$("toasts");while(box.children.length>=2)box.removeChild(box.firstChild);var d=document.createElement("div");d.className="toast";d.textContent=t;box.appendChild(d);setTimeout(function(){d.remove()},3500)}
 function confetti(){var f=$("fx"),em=["🎉","🌴","🥁","⭐","🎊","🍍"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"%";s.style.animationDuration=(1.6+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*0.4)+"s";f.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),3800)}}
