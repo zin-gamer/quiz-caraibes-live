@@ -1,4 +1,5 @@
 import express from "express";
+import { speak } from "./tts.js";
 import { createServer } from "http";
 import path from "path";
 import { WebSocketServer } from "ws";
@@ -8,6 +9,12 @@ import { parseChat, parseGift, parseLikes, isStale, userId } from "./lib.js";
 const PORT = process.env.PORT || 3000;
 const app = express();
 app.get("/", (req, res) => res.sendFile(path.resolve("index.html")));
+app.get("/tts", async (req, res) => {
+  const t = String(req.query.t || "").slice(0, 400).trim();
+  if (!t) return res.status(400).end();
+  try { const wav = await speak(t); res.set("Content-Type", "audio/wav"); res.set("Cache-Control", "public, max-age=3600"); res.send(wav); }
+  catch (e) { console.log("TTS erreur: " + e.message); res.status(500).end(); }
+});
 const srv = createServer(app);
 const wss = new WebSocketServer({ server: srv });
 
