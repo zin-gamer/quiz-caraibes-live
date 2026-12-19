@@ -732,7 +732,7 @@ function ask(){
   $("who").value="";st.got=[];st.gotPts=[];st.ans={};st.cnt=[0,0,0,0];st.susp=false;st.rev=false;st.open=false;st.acc=true;showGot();renderTop();
   st.left=st.tm;st.lt=99;st.half=false;tick();clearInterval(st.t);st.qid=(st.qid||0)+1;var qid=st.qid;
   if(st.gold)sGold();
-  var letters="ABCD",txt=(st.gold?"Question en or ! ":"")+(st.i===0?pick(["C’est parti !","Première question !"])+" ":st.i===st.list.length-1?"Dernière question du palier ! ":pick(["Question suivante.","Attention.","Voici la question.","À vos claviers !"])+" ")+q.q+" ... "+q.o.map(function(t,k){return letters.charAt(k)+", "+t}).join(" ... ")+" ?";
+  var letters="ABCD",txt=(st.gold?"Question en or ! ":"")+(st.i===0?pick(["C’est parti ! ","Allez, c’est parti ! "])+"Voici la question 1. ":st.i===st.list.length-1?"Dernière question du palier ! Voici la question "+(st.i+1)+". ":pick(["Voici la question ","Question ","À vos claviers, question "])+(st.i+1)+". ")+q.q+" ... "+q.o.map(function(t,k){return letters.charAt(k)+", "+t}).join(" ... ")+" ?";
   function go(){
     if(qid!==st.qid||st.rev)return;
     st.left=st.tm;tick();st.open=true;musMode("sus");
