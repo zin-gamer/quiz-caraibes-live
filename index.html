@@ -541,7 +541,7 @@ function loadVoices(){
   VLIST.forEach(function(v){var p=document.createElement("option");p.value=v.name;p.textContent=v.name+" ("+v.lang+")";sel.appendChild(p)});
   sel.value=cur;if(sel.value!==cur)sel.value=""}
 function curVoice(){if(!VLIST.length)return null;if(VSEL){for(var i=0;i<VLIST.length;i++)if(VLIST[i].name===VSEL)return VLIST[i]}return VLIST[0]}
-var PRON=[[/\bquiz\b/gi,"kwize"],[/\blive\b/gi,"laïve"],[/\bTik\s?Tok\b/gi,"Tik Tok"],[/\bzindienplayz\b/gi,"Zindien Pléze"],
+var PRON=[[/\bchats\b/gi,"tchats"],[/\bchat\b/gi,"tchat"],[/\bquiz\b/gi,"kwize"],[/\blive\b/gi,"laïve"],[/\bTik\s?Tok\b/gi,"Tik Tok"],[/\bzindienplayz\b/gi,"Zindien Pléze"],
   [/\bgwoka\b/gi,"gouoka"],[/bèlè/gi,"bélé"],[/\bmaracudja\b/gi,"maracoudja"],[/\bjoumou\b/gi,"djoumou"],[/\bbachata\b/gi,"batchata"],
   [/Misi[ée] Sadik/gi,"Missié Sadik"],[/Kassav['’]?/gi,"Kassave"],[/\bmoros y cristianos\b/gi,"moros i cristianos"],
   [/\bska\b/gi,"ska"],[/\bzouk\b/gi,"zouk"],[/\bka\b/g,"ka"],[/\bTop\s?(\d+)/g,"Top $1"],[/\bTop 5\b/g,"Top cinq"],[/\b1er\b/gi,"premier"],[/\b1ère\b/gi,"première"],
