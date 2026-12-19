@@ -14,6 +14,16 @@ const wss = new WebSocketServer({ server: srv });
 // Clé optionnelle (Euler Stream) si TikTok bloque la connexion
 if (process.env.EULER_KEY && TL.SignConfig) TL.SignConfig.apiKey = process.env.EULER_KEY;
 
+// Texte lisible pour les journaux (au lieu de « [object Object] »)
+function reason(x) {
+  try {
+    if (x === undefined || x === null) return "aucun détail";
+    if (typeof x === "string") return x;
+    const parts = [x.message, x.code, x.info && (typeof x.info === "string" ? x.info : JSON.stringify(x.info))].filter(Boolean);
+    return parts.length ? parts.join(" | ") : JSON.stringify(x);
+  } catch (e) { return String(x); }
+}
+
 function send(ws, o) { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function all(o) { wss.clients.forEach((c) => send(c, o)); }
 
@@ -49,8 +59,8 @@ async function connect() {
   c.on(E.GIFT || "gift", (d) => { const g = parseGift(d); if (g) all({ type: "gift", ...g }); });
   c.on(E.MEMBER || "member", (d) => { if (Date.now() < quietUntil) return; const id = userId(d); if (id) all({ type: "join", user: "@" + id }); });
   c.on(E.LIKE || "like", (d) => { const t = parseLikes(d); if (t) all({ type: "likes", total: t }); });
-  c.on(E.DISCONNECTED || "disconnected", () => { if (conn === c) { console.log("DÉCONNECTÉ du live"); connected = false; lastText = "Live interrompu, reconnexion…"; sendStatus(); } });
-  c.on(E.ERROR || "error", (er) => console.log("erreur live", String(er && (er.message || er)).slice(0, 200)));
+  c.on(E.DISCONNECTED || "disconnected", (why) => { if (conn === c) { console.log("DÉCONNECTÉ du live", reason(why).slice(0, 300)); connected = false; lastText = "Live interrompu, reconnexion…"; sendStatus(); } });
+  c.on(E.ERROR || "error", (er) => console.log("erreur live", reason(er).slice(0, 300)));
   conn = c;
   try {
     await Promise.race([c.connect(), new Promise((_, rej) => setTimeout(() => rej(new Error("délai dépassé")), 30000))]);
