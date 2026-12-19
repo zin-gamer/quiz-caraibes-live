@@ -564,11 +564,25 @@ function speakChunks(t,fin,id){
     else if(/^(Les jeux|Temps écoulé|Plus personne)/.test(p)){u.rate=.95;u.pitch=.92}
     var nx=function(){if(id!==sayId){fin();return}setTimeout(function(){nxt(i+1)},pause)};
     u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)})(0)}
-function say(t,cb){$("com").textContent=t.replace(/ \.\.\. /g," · ");anim($("com"),"pop");
+var SQ=[],SBUSY=false;
+function say(t,cb){
+  SQ.push({t:t,cb:cb});
+  while(SQ.length>4){var k=-1;for(var i=0;i<SQ.length;i++){if(!SQ[i].cb){k=i;break}}if(k<0)break;SQ.splice(k,1)}
+  if(!SBUSY)sayNext();
+}
+function sayNext(){
+  var it=SQ.shift();
+  if(!it){SBUSY=false;return}
+  SBUSY=true;
+  sayNow(it.t,function(){if(it.cb)it.cb();sayNext()});
+}
+function sayNow(t,cb){
+  $("com").textContent=t.replace(/ \.\.\. /g," · ");anim($("com"),"pop");
   var id=++sayId,cw=$("comwrap"),done=false;cw.classList.add("speaking");musDuck(true);
-  function fin(){if(done)return;done=true;if(id===sayId){cw.classList.remove("speaking");musDuck(false)}if(cb)cb()}
-  if($("voice").checked&&window.speechSynthesis){try{speechSynthesis.cancel();speakChunks(t,fin,id);setTimeout(fin,Math.max(4500,t.length*115+900))}catch(e){fin()}}
-  else{setTimeout(fin,Math.max(900,t.length*55))}}
+  function fin(){if(done)return;done=true;cw.classList.remove("speaking");musDuck(false);cb()}
+  if($("voice").checked&&window.speechSynthesis){try{speakChunks(t,fin,id);setTimeout(function(){if(!done)fin()},t.length*250+8000)}catch(e){fin()}}
+  else{setTimeout(fin,Math.max(900,t.length*55))}
+}
 function toast(t){var box=$("toasts");while(box.children.length>=2)box.removeChild(box.firstChild);var d=document.createElement("div");d.className="toast";d.textContent=t;box.appendChild(d);setTimeout(function(){d.remove()},3500)}
 function confetti(){var f=$("fx"),em=["🎉","🌴","🥁","⭐","🎊","🍍"];for(var i=0;i<28;i++){var s=document.createElement("span");s.className="cf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"%";s.style.animationDuration=(1.6+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*0.4)+"s";f.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),3800)}}
 function flashLose(){var m=$("main"),r=$("red");m.classList.remove("shake");r.classList.remove("on");void m.offsetWidth;m.classList.add("shake");r.classList.add("on")}
@@ -824,10 +838,10 @@ function contribute(user,coins){
 function unlock(user,auto){
   if(st.mode!=="toll")return;st.mode="unlocked";
   sWin();confetti();
-  if(user){toast("🔓 "+user+" débloque le palier "+(st.p+1)+" !");say("Palier débloqué grâce à "+user+" ! Merci à tous pour vos cadeaux !")}
-  else if(auto){toast("⏩ On continue : palier "+(st.p+1));say("Le temps est écoulé, on continue ! Le palier "+(st.p+1)+" est offert à tout le monde !")}
-  else{toast("🔓 Palier "+(st.p+1)+" offert");say("Le palier "+(st.p+1)+" est offert par l’animateur !")}
-  setTimeout(function(){st.p++;startPalier()},2800);
+  var go=function(){setTimeout(function(){st.p++;startPalier()},700)};
+  if(user){toast("🔓 "+user+" débloque le palier "+(st.p+1)+" !");say("Palier débloqué grâce à "+user+" ! Merci à tous pour vos cadeaux !",go)}
+  else if(auto){toast("⏩ On continue : palier "+(st.p+1));say("Le temps est écoulé, on continue ! Le palier "+(st.p+1)+" est offert à tout le monde !",go)}
+  else{toast("🔓 Palier "+(st.p+1)+" offert");say("Le palier "+(st.p+1)+" est offert par l’animateur !",go)}
 }
 function finish(){musStop();
   var r=rank();$("win").textContent=r.length?"🏆 "+r[0][0]+" gagne !":"Personne n’a marqué";anim($("win"),"pop");$("win").classList.add("trophy");
